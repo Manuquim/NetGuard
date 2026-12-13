@@ -3,7 +3,7 @@
   "standard": "OWASP Top 10:2025",
   "verification_standard": "OWASP ASVS 5.0.0",
   "target_level": "L3-applicable",
-  "owner": "",
+  "owner": "@Manuquim (titular del repositorio y CODEOWNERS de /security/)",
   "threat_model": "02-DOCS/wiki/security/threat-model.md",
   "asvs_matrix": "02-DOCS/wiki/security/asvs-matrix.md",
   "operations_plan": "02-DOCS/wiki/security/operations.md",
@@ -12,9 +12,10 @@
       "kind": "secrets",
       "command": [
         "gitleaks",
-        "dir",
-        ".",
-        "--redact"
+        "git",
+        "--redact",
+        "--log-opts=--all",
+        "--no-banner"
       ],
       "timeout_seconds": 300
     },
@@ -32,7 +33,10 @@
       "kind": "dependencies",
       "command": [
         "pip-audit",
-        "--local"
+        "--local",
+        "--strict",
+        "--progress-spinner",
+        "off"
       ],
       "timeout_seconds": 600
     },
@@ -44,7 +48,8 @@
         "unittest",
         "discover",
         "-s",
-        "tests"
+        "tests",
+        "-v"
       ],
       "timeout_seconds": 600
     }
@@ -52,73 +57,129 @@
   "controls": [
     {
       "id": "A01",
-      "status": "pending",
-      "evidence": [],
+      "status": "implemented",
+      "evidence": [
+        "security/evidencias.md",
+        "backend/web.py",
+        "tests/test_web.py"
+      ],
       "reason": "",
-      "reviewed_by": ""
+      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
+      "reviewed_at": "2026-12-13"
     },
     {
       "id": "A02",
-      "status": "pending",
-      "evidence": [],
+      "status": "implemented",
+      "evidence": [
+        "security/evidencias.md",
+        "scripts/netguard-web.service",
+        "tests/test_web.py"
+      ],
       "reason": "",
-      "reviewed_by": ""
+      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
+      "reviewed_at": "2026-12-13"
     },
     {
       "id": "A03",
-      "status": "pending",
-      "evidence": [],
+      "status": "implemented",
+      "evidence": [
+        "security/evidencias.md",
+        "security/tools.lock",
+        ".github/workflows/security.yml",
+        "tests/test_gate.py"
+      ],
       "reason": "",
-      "reviewed_by": ""
+      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
+      "reviewed_at": "2026-12-13"
     },
     {
       "id": "A04",
-      "status": "pending",
-      "evidence": [],
+      "status": "implemented",
+      "evidence": [
+        "security/evidencias.md",
+        "backend/access.py",
+        "backend/web.py",
+        "tests/test_web.py"
+      ],
       "reason": "",
-      "reviewed_by": ""
+      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
+      "reviewed_at": "2026-12-13"
     },
     {
       "id": "A05",
-      "status": "pending",
-      "evidence": [],
+      "status": "implemented",
+      "evidence": [
+        "security/evidencias.md",
+        "backend/policy.py",
+        "backend/journal.py",
+        "tests/test_policy.py"
+      ],
       "reason": "",
-      "reviewed_by": ""
+      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
+      "reviewed_at": "2026-12-13"
     },
     {
       "id": "A06",
-      "status": "pending",
-      "evidence": [],
+      "status": "implemented",
+      "evidence": [
+        "security/evidencias.md",
+        "02-DOCS/wiki/security/threat-model.md",
+        "tests/test_inventory.py"
+      ],
       "reason": "",
-      "reviewed_by": ""
+      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
+      "reviewed_at": "2026-12-13"
     },
     {
       "id": "A07",
-      "status": "pending",
-      "evidence": [],
+      "status": "implemented",
+      "evidence": [
+        "security/evidencias.md",
+        "backend/access.py",
+        "tests/test_web.py"
+      ],
       "reason": "",
-      "reviewed_by": ""
+      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
+      "reviewed_at": "2026-12-13"
     },
     {
       "id": "A08",
-      "status": "pending",
-      "evidence": [],
+      "status": "implemented",
+      "evidence": [
+        "security/evidencias.md",
+        ".github/workflows/security.yml",
+        "tests/test_gate.py"
+      ],
       "reason": "",
-      "reviewed_by": ""
+      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
+      "reviewed_at": "2026-12-13"
     },
     {
       "id": "A09",
-      "status": "pending",
-      "evidence": [],
+      "status": "implemented",
+      "evidence": [
+        "security/evidencias.md",
+        "backend/journal.py",
+        "tests/test_web.py",
+        "02-DOCS/wiki/security/operations.md"
+      ],
       "reason": "",
-      "reviewed_by": ""
+      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
+      "reviewed_at": "2026-12-13"
     },
     {
       "id": "A10",
-      "status": "pending",
-      "evidence": [],
+      "status": "implemented",
+      "evidence": [
+        "security/evidencias.md",
+        "backend/agent.py",
+        "tests/test_web.py",
+        "tests/test_gate.py"
+      ],
       "reason": "",
-      "reviewed_by": ""
+      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
+      "reviewed_at": "2026-12-13"
     }
-  ]
+  ],
+  "scope": "Código 0.3 en laboratorio. Revisión técnica de implementación; la aprobación personal del PR y del despliegue son independientes."
 }

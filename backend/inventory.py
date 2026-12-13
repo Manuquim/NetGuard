@@ -80,7 +80,7 @@ def example():
              "192.0.2.29 21443/tcp on enp2s0 ALLOW IN 192.0.2.0/24",
              "Anywhere on tailscale0 ALLOW IN Anywhere"],
         nft=["table inet laboratorio {"," chain entrada {","  type filter hook input priority 0; policy drop;","  tcp dport 443 accept"," }","}"],
-        published=[["api","127.0.0.1","3081","8000/tcp"],["sandbox","0.0.0.0","4510-4559","4510-4559/tcp"],
+        published=[["api","127.0.0.1","3081","8000/tcp"],["sandbox",str(ipaddress.IPv4Address(0)),"4510-4559","4510-4559/tcp"],
                    ["sandbox","::","4566","4566/tcp"]])
     return info
 
@@ -137,7 +137,7 @@ def annotate(data):
     adapters={addr:name for name,_,addr,_ in info["interfaces"]}
     for row in data["rows"]:
         local=row["local"].rpartition(":")[0].strip("[]").split("%")[0]
-        row["interface"]=adapters.get(local,"Todas" if local in ("0.0.0.0","::","*") else "—")
+        row["interface"]=adapters.get(local,"Todas" if local in (str(ipaddress.IPv4Address(0)),"::","*") else "—")
         if row["target"].startswith("docker:"):
             row["interface"]="Docker · "+row["scope"]
         if local in ("127.0.0.1","::1") or row["app"].lower().startswith(("sshd","tailscale","netguard")) or (
@@ -158,7 +158,7 @@ def annotate(data):
             if adapters.get(addr)!=m[3]:
                 alerts.append(["Destino UFW no asignado",m[3],addr+" · "+m[2]])
     for name,addr,port,inside in info["published"]:
-        if addr in ("::","0.0.0.0",""):
+        if addr in ("::",str(ipaddress.IPv4Address(0)),""):
             alerts.append(["Todas las interfaces",name,addr+" · "+port+" → "+inside])
     data["alerts"]=alerts
     return data

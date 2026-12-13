@@ -151,12 +151,11 @@ getent group netguard
 ls -ld /opt/netguard /etc/netguard /var/lib/netguard /etc/systemd/system/netguard-*.service
 bash -n scripts/install.sh
 python3 -B -m unittest discover -s tests -v
-python3 -B scripts/security_check.py
 ~~~
 
 Comprueba Python 3.12+, systemd con LoadCredential, cgroup2fs, iproute2, util-linux y nftables. Docker Engine local, Incus y UFW son opcionales para sus respectivos inventarios. Las herramientas de Windows no están disponibles en Linux. Una salida vacía para el puerto es esperable. En una instalación nueva no debe haber usuario, grupo ni rutas anteriores. Si existen, no sobrescribas nada. Los errores de ls por rutas inexistentes son normales en una máquina nueva.
 
-**Punto de parada:** en 0.3 el control completo de seguridad está pendiente. No instalar en producción. Si solo has autorizado diagnóstico, detente aquí. El resto describe el procedimiento previsto para una máquina de pruebas autorizada y recuperable.
+**Punto de parada:** comprueba el resultado de Security / security-gate en el commit elegido. Para reproducirlo, usa una copia Git con historial y las [herramientas aisladas](security/evidencias.md) en el equipo de revisión. Un ZIP carece del historial necesario. Sigue pendiente la aprobación humana y de despliegue. No instalar en producción. Si solo has autorizado diagnóstico, detente aquí. El resto describe el procedimiento previsto para una máquina de pruebas autorizada y recuperable.
 
 ## Instalación común en Linux de laboratorio
 

@@ -10,3 +10,6 @@
 /security/        @Manuquim
 /02-DOCS/wiki/security/  @Manuquim
 /02-DOCS/wiki/runbooks/security-baseline.md  @Manuquim
+/backend/        @Manuquim
+/frontend/       @Manuquim
+/tests/          @Manuquim

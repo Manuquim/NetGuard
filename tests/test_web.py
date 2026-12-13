@@ -86,11 +86,16 @@ class Web(unittest.TestCase):
         self.assertFalse(self.post("clear")[1]["active"])
 
     @patch.dict(web.os.environ,OPENAI_API_KEY="test")
-    @patch("web.urllib.request.urlopen")
+    @patch("web.http.client.HTTPSConnection")
     def test_privacy(self,url):
-        url.return_value.__enter__.return_value.read.return_value=b'{"output":[{"content":[{"type":"output_text","text":"ok"}]}]}'
+        web.next_ai=0
+        response=url.return_value.getresponse.return_value
+        response.status=200
+        response.read.return_value=b'{"output":[{"content":[{"type":"output_text","text":"ok"}]}]}'
         self.assertEqual(self.post("summary")[1]["summary"],"ok")
-        body=json.loads(url.call_args.args[0].data)
+        url.assert_called_once_with("api.openai.com",timeout=18)
+        self.assertEqual(url.return_value.request.call_args.args[:2],("POST","/v1/responses"))
+        body=json.loads(url.return_value.request.call_args.args[2])
         self.assertFalse(body["store"])
         self.assertNotIn("203.0.113",body["input"])
         self.assertNotIn("nginx",body["input"])
@@ -115,3 +120,60 @@ udp UNCONN 0 0 *:53 *:*"""
         self.assertEqual(rows[0]["target"],"unit:nginx.service")
         self.assertEqual(rows[1]["direction"],"input")
         self.assertEqual(rows[2]["direction"],"unknown")
+
+    def test_http_boundaries(self):
+        for path,status in (("/",200),("/../security/security-plan.json",404),("/.env",404)):
+            with self.subTest(path=path):
+                conn=http.client.HTTPConnection(*self.server.server_address)
+                conn.request("GET",path,headers={"Host":web.HOST})
+                res=conn.getresponse()
+                self.assertEqual(res.status,status)
+                self.assertEqual(res.getheader("X-Content-Type-Options"),"nosniff")
+                self.assertEqual(res.getheader("Referrer-Policy"),"no-referrer")
+                self.assertEqual(res.getheader("Cache-Control"),"no-store")
+                self.assertIn("frame-ancestors 'none'",res.getheader("Content-Security-Policy"))
+                self.assertIsNone(res.getheader("Access-Control-Allow-Origin"))
+                res.read()
+                conn.close()
+
+    def test_invalid_framing(self):
+        for duplicate,body in ((True,b"{}"),(False,b"["),(False,b"x"*4097)):
+            conn=http.client.HTTPConnection(*self.server.server_address)
+            conn.putrequest("POST","/api",skip_host=True)
+            conn.putheader("Host",web.HOST)
+            conn.putheader("Origin","http://"+web.HOST)
+            conn.putheader("Content-Type","application/json")
+            conn.putheader("Content-Length",str(len(body)))
+            if duplicate:
+                conn.putheader("Content-Length",str(len(body)))
+            conn.endheaders(body)
+            res=conn.getresponse()
+            self.assertEqual(res.status,400)
+            self.assertNotIn(b"Traceback",res.read())
+            conn.close()
+
+    def test_rotation_and_redaction(self):
+        old=self.token
+        self.token=self.post("login",**self.credentials)[1]["session"]
+        self.assertNotEqual(old,self.token)
+        self.assertEqual(self.post("state",token=old)[0],401)
+        events=str(self.post("state")[1]["events"])
+        self.assertIn("inválida",events)
+        for secret in (old,self.token,self.credentials["password"]):
+            self.assertNotIn(secret,events)
+
+    @patch.dict(web.os.environ,OPENAI_API_KEY="test")
+    @patch("web.http.client.HTTPSConnection")
+    def test_reject_redirect(self,client):
+        web.next_ai=0
+        client.return_value.getresponse.return_value.status=302
+        self.assertEqual(self.post("summary")[0],400)
+        self.assertEqual(client.call_count,1)
+        client.return_value.close.assert_called_once()
+
+    @patch.dict(agent.os.environ,NG_ENFORCE="0")
+    @patch("agent.run")
+    def test_default_observation(self,run):
+        with self.assertRaises(ValueError):
+            agent.apply({})
+        run.assert_not_called()
