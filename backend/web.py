@@ -9,7 +9,9 @@ import os
 import socket
 import threading
 import time
-import urllib.request
+import http.client
+from contextlib import closing
+from ipaddress import IPv4Address
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from policy import compile_rule
@@ -49,7 +51,7 @@ def demo(req):
         ("python3",2,"listen","8000","*","*"),
         *[("nginx",1,"input","443","203.0.113.20",str(41000+i)) for i in range(int(time.time()/5)%4)]]:
         key=list(targets)[index]
-        addr="100.88.0.9" if app=="sshd" else "0.0.0.0" if rp=="*" else "192.0.2.33" if index<2 else "172.17.0."+str(index+3)
+        addr="100.88.0.9" if app=="sshd" else str(IPv4Address(0)) if rp=="*" else "192.0.2.33" if index<2 else "172.17.0."+str(index+3)
         rows.append(dict(app=app,pid=str(810+index),scope="Linux" if index<2 else targets[key][8:],target=key,
                          direction=direction,lp=lp,ip=ip if rp!="*" else "",rp=rp,proto="udp" if app=="tailscaled" else "tcp",
                          local=addr+":"+lp,remote=ip+":"+rp,state="LISTEN" if rp=="*" else "ESTAB"))
@@ -119,21 +121,38 @@ def action(req):
         next_ai=time.monotonic()+60
     body=dict(model=os.getenv("OPENAI_MODEL","gpt-4.1-mini"),store=False,max_output_tokens=350,
               input="Resume en español esta muestra de sockets por sentido estimado. No infieras ataques. Sugiere dos revisiones defensivas. "+json.dumps(counts))
-    request=urllib.request.Request("https://api.openai.com/v1/responses",json.dumps(body).encode(),
-        {"Content-Type":"application/json","Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]})
-    with urllib.request.urlopen(request,timeout=18) as res:
-        return {"summary":" ".join(c["text"] for item in json.load(res)["output"]
+    with closing(http.client.HTTPSConnection("api.openai.com",timeout=18)) as client:
+        client.request("POST","/v1/responses",json.dumps(body).encode(),
+                       {"Content-Type":"application/json","Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]})
+        response=client.getresponse()
+        if response.status != 200:
+            raise ValueError
+        raw=response.read(262145)
+        if len(raw)>262144:
+            raise ValueError
+        return {"summary":" ".join(c["text"] for item in json.loads(raw)["output"]
                                     for c in item.get("content",[]) if c["type"]=="output_text")}
 
 
 class Handler(BaseHTTPRequestHandler):
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(8)
+
+    def log_request(self,code="-",size="-"):
+        # Never record the URL, request body or credentials.
+        self.log_message("HTTP %s",code)
+
+
     def reply(self,code,body,kind="application/json"):
         self.send_response(code)
         self.send_header("Content-Type",kind+"; charset=utf-8")
         self.send_header("Content-Length",str(len(body)))
         self.send_header("Cache-Control","no-store")
-        self.send_header("Content-Security-Policy","default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("Content-Security-Policy","default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
         self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Referrer-Policy","no-referrer")
+        self.send_header("Cross-Origin-Opener-Policy","same-origin")
         self.end_headers()
         self.wfile.write(body)
 
@@ -147,7 +166,11 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200,(ROOT/name).read_bytes(),kind)
 
     def do_POST(self):
-        expected = HOST if DEMO else "127.0.0.1:8941"
+        if (self.headers.get("Transfer-Encoding") is not None or
+            any(len(self.headers.get_all(k,[])) != 1 for k in ("Host","Origin","Content-Length","Content-Type")) or
+            len(self.headers.get_all("Authorization",[])) > 1):
+            return self.reply(400,b"{}")
+        expected = HOST
         if (self.path!="/api" or self.headers.get("Host")!=expected or
             self.headers.get("Origin")!="http://"+expected or
             self.headers.get_content_type()!="application/json"):
@@ -157,13 +180,19 @@ class Handler(BaseHTTPRequestHandler):
             size=int(self.headers["Content-Length"])
             if not 0<size<=4096:
                 raise ValueError
-            req=json.loads(self.rfile.read(size))
+            raw=self.rfile.read(size)
+            if len(raw)!=size:
+                raise ValueError
+            req=json.loads(raw)
+            if not isinstance(req,dict) or not isinstance(req.get("op"),str):
+                raise ValueError
             op=req["op"]
             if op in ("setup","login"):
                 code,result=access.login(req)
                 log("Acceso",op+" · "+{200:"correcto",401:"fallido",403:"denegado",429:"límite alcanzado"}.get(code,"error"))
                 return self.reply(code,json.dumps(result).encode())
             if not access.authorized(self.headers.get("Authorization",""),op):
+                log("Acceso","Sesión ausente, inválida o caducada")
                 return self.reply(401,b'{"error":"Sesion finalizada. Vuelve a entrar."}')
             if op=="logout":
                 log("Acceso","Sesión cerrada")
@@ -178,6 +207,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__=="__main__":
+    if os.getenv("NG_MODE","demo") not in ("demo","live"):
+        raise SystemExit("NG_MODE inválido")
     access=Access(ROOT.parent/".runtime"/"demo-admin.json" if DEMO else Path(os.environ["CREDENTIALS_DIRECTORY"])/"admin.json", DEMO)
     journal=Journal((ROOT.parent/".runtime" if DEMO else Path("/var/lib/netguard"))/"history.sqlite3")
     server=ThreadingHTTPServer(("127.0.0.1",8940),Handler)

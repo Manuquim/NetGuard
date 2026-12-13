@@ -139,7 +139,8 @@ def serve():
     Path(SOCK).unlink(missing_ok=True)
     with socket.socket(socket.AF_UNIX) as server:
         server.bind(SOCK)
-        os.chmod(SOCK,0o660)
+        # Linux exige escritura para conectar. Solo root y el grupo del panel.
+        os.chmod(SOCK,0o620)  # nosec B103
         server.listen(5)
         server.settimeout(1)
         while True:

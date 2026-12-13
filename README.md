@@ -59,3 +59,7 @@ Desde la raíz, python -m unittest discover -s tests, node --check frontend/app.
 
 ## Estado de 0.3
 Ver [validación Windows](02-DOCS/validacion-03.md). Versión experimental. La activación en Linux requiere comprobar la configuración concreta, el acceso alternativo, el puerto SSH real y las rutas de Tailscale. Las excepciones por nombre y puerto no garantizan continuidad de todas las rutas o servicios.
+
+## Seguridad en CI
+
+[Controles y reproducción](security/evidencias.md) · [Matriz de verificación](02-DOCS/wiki/security/asvs-matrix.md). Security / security-gate revisa el código en un entorno aislado. Consultar el resultado del SHA concreto. Un resultado técnico correcto no sustituye la aprobación humana del PR ni autoriza despliegues.

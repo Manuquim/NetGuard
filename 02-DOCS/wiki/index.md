@@ -8,3 +8,5 @@
 - [Modelo de amenazas](security/threat-model.md).
 - [Matriz ASVS](security/asvs-matrix.md).
 - [Operación segura](security/operations.md).
+
+- [Evidencias y reproducción del control técnico de GitHub Actions](../../security/evidencias.md).
