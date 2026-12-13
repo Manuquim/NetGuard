@@ -1,0 +1,12 @@
+# Revisión humana obligatoria en las rutas críticas.
+# Este archivo no protege nada por sí solo: requiere "Require review from Code Owners" en GitHub.
+
+/.github/        @Manuquim
+/scripts/        @Manuquim
+/.env.example    @Manuquim
+/AGENTS.md       @Manuquim
+/REVIEW.md       @Manuquim
+/02-DOCS/wiki/sdd/constitution.md  @Manuquim
+/security/        @Manuquim
+/02-DOCS/wiki/security/  @Manuquim
+/02-DOCS/wiki/runbooks/security-baseline.md  @Manuquim

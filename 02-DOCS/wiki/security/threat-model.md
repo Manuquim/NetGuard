@@ -1,0 +1,5 @@
+# Amenazas v0.1
+Estado [PENDIENTE] de revisión humana. Administrador → túnel SSH → panel sin privilegios → socket Unix → agente root → ss, Docker, nsenter y nft. API externa opcional solo desde el panel. Activos sensibles: clave de acceso, clave del proveedor, inventario de conexiones y disponibilidad del servidor.
+Abusos prioritarios: robo de clave, inyección desde metadatos de procesos, bloqueo de administración, compromiso del agente y exposición entre contenedores. Mitigaciones: origen y token, textContent, validación independiente, sin shell, red local, tiempo limitado. Riesgo residual alto por agente root y acceso Docker. Revisar aislamiento, límites de recursos, espacios compartidos y autenticación antes de publicar.
+
+0.3 incorpora IP, procesos, registros de acceso e histórico local. Limitar acceso de sistema, conservar .runtime fuera de exportaciones. En Windows solo se consultan herramientas locales con parámetros fijos. En Linux limitar acceso al socket y revisar riesgos del rol root, UFW, Docker e Incus. Los avisos se revisan manualmente.

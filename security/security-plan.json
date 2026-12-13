@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "standard": "OWASP Top 10:2025",
+  "verification_standard": "OWASP ASVS 5.0.0",
+  "target_level": "L3-applicable",
+  "owner": "",
+  "threat_model": "02-DOCS/wiki/security/threat-model.md",
+  "asvs_matrix": "02-DOCS/wiki/security/asvs-matrix.md",
+  "operations_plan": "02-DOCS/wiki/security/operations.md",
+  "checks": [
+    {
+      "kind": "secrets",
+      "command": [
+        "gitleaks",
+        "dir",
+        ".",
+        "--redact"
+      ],
+      "timeout_seconds": 300
+    },
+    {
+      "kind": "sast",
+      "command": [
+        "bandit",
+        "-r",
+        "backend",
+        "-ll"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "kind": "dependencies",
+      "command": [
+        "pip-audit",
+        "--local"
+      ],
+      "timeout_seconds": 600
+    },
+    {
+      "kind": "security-tests",
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "timeout_seconds": 600
+    }
+  ],
+  "controls": [
+    {
+      "id": "A01",
+      "status": "pending",
+      "evidence": [],
+      "reason": "",
+      "reviewed_by": ""
+    },
+    {
+      "id": "A02",
+      "status": "pending",
+      "evidence": [],
+      "reason": "",
+      "reviewed_by": ""
+    },
+    {
+      "id": "A03",
+      "status": "pending",
+      "evidence": [],
+      "reason": "",
+      "reviewed_by": ""
+    },
+    {
+      "id": "A04",
+      "status": "pending",
+      "evidence": [],
+      "reason": "",
+      "reviewed_by": ""
+    },
+    {
+      "id": "A05",
+      "status": "pending",
+      "evidence": [],
+      "reason": "",
+      "reviewed_by": ""
+    },
+    {
+      "id": "A06",
+      "status": "pending",
+      "evidence": [],
+      "reason": "",
+      "reviewed_by": ""
+    },
+    {
+      "id": "A07",
+      "status": "pending",
+      "evidence": [],
+      "reason": "",
+      "reviewed_by": ""
+    },
+    {
+      "id": "A08",
+      "status": "pending",
+      "evidence": [],
+      "reason": "",
+      "reviewed_by": ""
+    },
+    {
+      "id": "A09",
+      "status": "pending",
+      "evidence": [],
+      "reason": "",
+      "reviewed_by": ""
+    },
+    {
+      "id": "A10",
+      "status": "pending",
+      "evidence": [],
+      "reason": "",
+      "reviewed_by": ""
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NetGuard · Red</title><link rel="stylesheet" href="/style.css">
+<header><button id="menuToggle" aria-controls="nav" aria-expanded="false" hidden>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16m5-11 3 3-3 3"/></svg>
+<span>Menú</span></button><strong>◈ &nbsp; NetGuard</strong><span id="mode">Acceso local</span><button id="exit" hidden>Salir</button></header>
+<div id="shade" hidden></div>
+<nav id="nav" aria-label="Módulos" hidden></nav>
+<main><form id="login" hidden>
+<small id="context">NETGUARD</small><h1 id="title">Iniciar sesión</h1><p id="intro"></p>
+<label>Usuario<input id="user" autocomplete="username" required pattern="[A-Za-z0-9._\-]{3,48}" title="Entre 3 y 48 letras sin acentos, números, punto, guion o guion bajo"></label>
+<label>Contraseña<input id="key" type="password" maxlength="128" required autocomplete="current-password"></label>
+<label id="repeat" hidden>Confirmar contraseña<input id="confirmKey" type="password" autocomplete="new-password" maxlength="128"></label>
+<p id="feedback" role="alert"></p><button id="enter">Entrar</button></form>
+<p id="error" role="alert"></p>
+<section id="panel" hidden>
+<div class="line"><div><small id="machine">NETGUARD  /  0.3</small><h1 id="page">Actividad de red</h1></div>
+<div class="tools"><select id="source" aria-label="Origen de datos"><option>Laboratorio</option><option>Windows</option></select>
+<button id="ai">Analizar recuentos · API</button></div></div>
+<p id="summary"></p>
+<p id="stamp"></p><p id="warnings"></p>
+<div id="stats"></div>
+<div id="overview" class="overview"><article><div class="line"><h2>Sockets por muestra</h2><small>ENTRADA + SALIDA</small></div>
+<canvas id="graph" height="150" aria-label="Histórico de sockets de entrada y salida"></canvas><p id="graphText"></p></article>
+<article><div class="line"><h2>Revisión</h2><button id="review">Ver auditoría</button></div><div id="findings"></div></article></div>
+<div id="filters" class="tools"><input placeholder="Buscar aplicación, IP, puerto…" id="search" aria-label="Buscar">
+<select id="sense" aria-label="Sentido"><option value="">Todos los sentidos</option><option value="input">Entradas</option><option value="output">Salidas</option><option value="listen">Escucha</option><option value="unknown">Sin clasificar</option></select>
+<select id="iface" aria-label="Interfaz"></select></div>
+<div id="content"></div>
+<dialog id="sim"><div class="line"><h2>Simular bloqueo</h2><button id="close">Cerrar</button></div>
+<form id="rule"><label>Ámbito<select id="target"></select></label>
+<label>Sentido<select id="direction"><option value="input">Entrada</option><option value="output">Salida</option></select></label>
+<label>IP remota<input id="ip" placeholder="IPv4 o IPv6"></label>
+<label id="portlabel" for="port">Puerto local de destino</label><input id="port" type="number" min="1" max="65535">
+<label>Protocolo<select id="proto"><option value="both">TCP y UDP</option><option value="tcp">TCP</option><option value="udp">UDP</option></select></label>
+<p>Se cruzan los filtros con la muestra. Entrada y salida indican el sentido del paquete e incluyen respuestas. Una escucha representa un posible servicio afectado.</p>
+<button id="preview">Calcular impacto</button></form>
+<p id="impact" role="status"></p><div id="matches"></div><button id="apply" hidden>Confirmar regla de 5 min</button></dialog>
+<div id="active" hidden><p id="details"></p><button id="clear">Retirar regla</button></div>
+</section></main><script src="/app.js"></script></html>

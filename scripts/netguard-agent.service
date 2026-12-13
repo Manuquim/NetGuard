@@ -1,0 +1,21 @@
+[Unit]
+Description=NetGuard agente local
+After=network.target docker.service
+
+[Service]
+User=root
+Group=netguard
+RuntimeDirectory=netguard
+RuntimeDirectoryMode=0750
+WorkingDirectory=/opt/netguard
+Environment=NG_ENFORCE=0
+ExecStart=/usr/bin/python3 -EsB backend/agent.py
+Restart=on-failure
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

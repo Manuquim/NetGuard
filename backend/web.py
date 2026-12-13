@@ -1,0 +1,185 @@
+from access import Access
+import inventory
+from journal import Journal
+from impact import preview
+journal = None
+cache = {}
+import json
+import os
+import socket
+import threading
+import time
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from policy import compile_rule
+
+ROOT = Path(__file__).resolve().parents[1]/"frontend"
+
+access = None
+DEMO = os.getenv("NG_MODE","demo")=="demo"
+HOST = "127.0.0.1:8940" if DEMO else "127.0.0.1:8941"
+lock = threading.Lock()
+sample = None
+next_ai = 0
+
+
+def demo(req):
+    global sample
+    if sample and sample["until"]<=time.monotonic():
+        sample = None
+    targets = {"host":"Linux","unit:nginx.service":"nginx.service","docker:"+"a"*64:"Docker /api","docker:"+"b"*64:"Docker /datos","docker:"+"c"*64:"Docker /sandbox"}
+    if req["op"]=="apply":
+        r=req["rule"]
+        if sample:
+            raise ValueError
+        compile_rule(r, "system.slice/nginx.service" if r["target"].startswith("unit:") else None)
+        sample=dict(rule=r,label=targets[r["target"]],until=time.monotonic()+300)
+    if req["op"]=="clear":
+        sample=None
+    rows=[]
+    for app,index,direction,lp,ip,rp in [
+        ("nginx",1,"input","443","203.0.113.17","50412"),
+        ("python3",2,"output","42158","198.51.100.26","443"),
+        ("sshd",0,"input","22","192.0.2.44","55380"),
+        ("nginx",1,"listen","443","*","*"),
+        ("postgres",3,"input","5432","172.17.0.5","51801"),
+        ("sandbox",4,"listen","4566","*","*"),
+        ("tailscaled",0,"unknown","41641","198.51.100.70","41641"),
+        ("python3",2,"listen","8000","*","*"),
+        *[("nginx",1,"input","443","203.0.113.20",str(41000+i)) for i in range(int(time.time()/5)%4)]]:
+        key=list(targets)[index]
+        addr="100.88.0.9" if app=="sshd" else "0.0.0.0" if rp=="*" else "192.0.2.33" if index<2 else "172.17.0."+str(index+3)
+        rows.append(dict(app=app,pid=str(810+index),scope="Linux" if index<2 else targets[key][8:],target=key,
+                         direction=direction,lp=lp,ip=ip if rp!="*" else "",rp=rp,proto="udp" if app=="tailscaled" else "tcp",
+                         local=addr+":"+lp,remote=ip+":"+rp,state="LISTEN" if rp=="*" else "ESTAB"))
+    return dict(inventory=inventory.example(),rows=rows,targets=targets,enabled=True,total=len(rows),warnings=[],
+                active=dict(sample,seconds=int(sample["until"]-time.monotonic())) if sample else None)
+
+
+def agent(req):
+    if DEMO:
+        return demo(req)
+    with socket.socket(socket.AF_UNIX) as s:
+        s.settimeout(20)
+        s.connect("/run/netguard/control")
+        s.sendall(json.dumps(req).encode()+b"\n")
+        return json.load(s.makefile("rb"))
+
+
+def log(source,message):
+    if journal:
+        journal.log(source,message)
+
+
+def snapshot(source):
+    previous=cache.get(source)
+    if previous and time.monotonic()-previous[0]<2:
+        return previous[1]
+    result=inventory.windows() if source=="Windows" else agent({"op":"state"})
+    if "error" in result:
+        raise ValueError
+    inventory.annotate(result)
+    if journal:
+        journal.capture(source,result)
+    result.update(source=source,demo=DEMO,ai=bool(os.getenv("OPENAI_API_KEY")),
+                  windows=DEMO and os.name=="nt",stamp=int(time.time()))
+    cache[source]=(time.monotonic(),result)
+    return result
+
+
+def action(req):
+    global next_ai
+    source=req.get("source","Laboratorio" if DEMO else "Linux")
+    if source not in (("Windows","Laboratorio") if DEMO else ("Linux",)):
+        raise ValueError
+    with lock:
+        op=req["op"]
+        if op=="state":
+            return snapshot(source)
+        if op=="detail":
+            return dict(rows=journal.detail(source,int(req["id"])))
+        if op=="preview":
+            result=preview(snapshot(source),req["rule"])
+            log(source,"Simulación · "+str(result["total"])+" coincidencias")
+            return result
+        if op!="summary":
+            if source=="Windows":
+                raise ValueError
+            result=agent(req)
+            cache.pop(source,None)
+            log(source,op+" · "+("rechazado" if "error" in result else "aceptado"))
+            result.update(demo=DEMO,ai=bool(os.getenv("OPENAI_API_KEY")))
+            return result
+        if time.monotonic()<next_ai or not os.getenv("OPENAI_API_KEY"):
+            raise ValueError
+        rows=snapshot(source)["rows"]
+        log(source,"Solicitud de análisis · cuatro recuentos")
+        counts={k:sum(r["direction"]==k for r in rows) for k in ("input","output","unknown","listen")}
+        next_ai=time.monotonic()+60
+    body=dict(model=os.getenv("OPENAI_MODEL","gpt-4.1-mini"),store=False,max_output_tokens=350,
+              input="Resume en español esta muestra de sockets por sentido estimado. No infieras ataques. Sugiere dos revisiones defensivas. "+json.dumps(counts))
+    request=urllib.request.Request("https://api.openai.com/v1/responses",json.dumps(body).encode(),
+        {"Content-Type":"application/json","Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]})
+    with urllib.request.urlopen(request,timeout=18) as res:
+        return {"summary":" ".join(c["text"] for item in json.load(res)["output"]
+                                    for c in item.get("content",[]) if c["type"]=="output_text")}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self,code,body,kind="application/json"):
+        self.send_response(code)
+        self.send_header("Content-Type",kind+"; charset=utf-8")
+        self.send_header("Content-Length",str(len(body)))
+        self.send_header("Cache-Control","no-store")
+        self.send_header("Content-Security-Policy","default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        files={"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),"/style.css":("style.css","text/css")}
+        if self.path=="/status" and self.headers.get("Host")==HOST:
+            return self.reply(200,json.dumps(dict(setup=access.record is None,demo=DEMO)).encode())
+        if self.path not in files or self.headers.get("Host")!=HOST:
+            return self.reply(404,b"{}")
+        name,kind=files[self.path]
+        self.reply(200,(ROOT/name).read_bytes(),kind)
+
+    def do_POST(self):
+        expected = HOST if DEMO else "127.0.0.1:8941"
+        if (self.path!="/api" or self.headers.get("Host")!=expected or
+            self.headers.get("Origin")!="http://"+expected or
+            self.headers.get_content_type()!="application/json"):
+            return self.reply(403,b"{}")
+        try:
+            self.connection.settimeout(8)
+            size=int(self.headers["Content-Length"])
+            if not 0<size<=4096:
+                raise ValueError
+            req=json.loads(self.rfile.read(size))
+            op=req["op"]
+            if op in ("setup","login"):
+                code,result=access.login(req)
+                log("Acceso",op+" · "+{200:"correcto",401:"fallido",403:"denegado",429:"límite alcanzado"}.get(code,"error"))
+                return self.reply(code,json.dumps(result).encode())
+            if not access.authorized(self.headers.get("Authorization",""),op):
+                return self.reply(401,b'{"error":"Sesion finalizada. Vuelve a entrar."}')
+            if op=="logout":
+                log("Acceso","Sesión cerrada")
+            if op in ("logout","activity"):
+                return self.reply(200,b"{}")
+            if op not in ("apply","clear","state","summary","preview","detail"):
+                raise ValueError
+            result=action(req)
+        except Exception:
+            return self.reply(400,b'{"error":"Solicitud no valida. Revisa los datos o el servicio."}')
+        self.reply(200,json.dumps(result).encode())
+
+
+if __name__=="__main__":
+    access=Access(ROOT.parent/".runtime"/"demo-admin.json" if DEMO else Path(os.environ["CREDENTIALS_DIRECTORY"])/"admin.json", DEMO)
+    journal=Journal((ROOT.parent/".runtime" if DEMO else Path("/var/lib/netguard"))/"history.sqlite3")
+    server=ThreadingHTTPServer(("127.0.0.1",8940),Handler)
+    print("http://"+HOST,flush=True)
+    server.serve_forever()
