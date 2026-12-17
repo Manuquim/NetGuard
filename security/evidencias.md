@@ -1,4 +1,23 @@
-# Evidencias del control técnico de laboratorio
+# Evidencias del control técnico de laboratorio · 0.6.0-rc1
+
+Revisión de la PR #2 sobre código f1e990b, 17 de diciembre de 2026. El plan enlaza evidencias por categoría. El estado implemented indica presencia de mecanismos, sin dictamen de cumplimiento ASVS ni aprobación humana. Las referencias de la versión 0.3 se preservan como historial. Prevalecen la [matriz actual](../02-DOCS/wiki/security/asvs-matrix.md), el [modelo de amenazas](../02-DOCS/wiki/security/threat-model.md) y el [procedimiento de recuperación](../02-DOCS/wiki/security/operations.md).
+
+| Categoría | Evidencia adicional | Límite |
+|---|---|---|
+| A01 | test_invite_device_acl y test_owner | Permisos por nodo, módulo y perfil. La cookie identifica un navegador. |
+| A02 | install-server.sh, unidad administrada y plantilla de proxy | Verificar configuración HTTPS real y titularidad de archivos antes de desplegar. |
+| A03 | pki.lock, tools.lock, updates.py | Los metadatos de GitHub no autorizan la instalación. |
+| A04 | tests/test_crl.py, central.py y accounts.py | Se distingue mTLS entre nodos del TLS web. Custodia de semillas pendiente. |
+| A05 | membership.py, system_tools.py | Parámetros de datos separados de sentencias y argumentos restringidos. |
+| A06 | Modelo de amenazas y pruebas de energía | Señal ausente distinta de consumo cero. Revisar confianza del medidor. |
+| A07 | test_recovery_scope_and_failed_attempt, test_password_factor_replay | En una cuenta efímera con reloj controlado se aceptó el paso inicial tras crear o recuperar el fundador. La repetición tras el primer login fue rechazada. También se aceptaron los pasos adyacentes en ensayos separados. Ver V6.5.1 y V6.5.5 antes de aprobar. |
+| A08 | test_gate.py, test_server_dependencies.py | Rechazo de controles incompletos y diagnóstico antes de APT. |
+| A09 | gateway.py y central.py | Eventos administrativos parciales. No se acredita registro completo ni alertas externas. |
+| A10 | test_energy.py, test_server_dependencies.py y ensayo de instalación | Fallo de señal y cancelación controlada. Validar además el entorno de destino. |
+
+Para reproducir el control completo usar el entorno Linux del workflow Security, instalar ambos archivos de dependencias con hashes, verificar Gitleaks y ejecutar scripts/check_bandit_sites.py y scripts/security_check.py. Revisar el resultado del commit de combinación del PR y las omisiones por plataforma. La prueba de navegador tests/ui_managed.py se ejecuta por separado.
+
+## Historial de 0.3
 
 13 de diciembre de 2026 · revisión técnica de Codex sobre la rama seguridad/controles-03, base c7ef52f. El SHA exacto y los resultados de cada ejecución quedan en Security / security-gate. En el plan, implemented expresa que existe el mecanismo técnico indicado abajo. No representa cumplimiento integral de OWASP o ASVS. reviewed_by identifica al agente que hizo la revisión técnica del código y pruebas, sin atribuir una aprobación a ninguna persona. La aprobación personal exigida por REVIEW.md queda abierta en el PR. No desplegar.
 

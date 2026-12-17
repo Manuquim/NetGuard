@@ -4,8 +4,8 @@ V1.1.2,2,Por evaluar,
 V1.2.1,1,Por evaluar,
 V1.2.2,1,Por evaluar,
 V1.2.3,1,Por evaluar,
-V1.2.4,1,Evidencia parcial,"backend/journal.py, backend/agent.py, tests/test_policy.py"
-V1.2.5,1,Evidencia parcial,"backend/journal.py, backend/agent.py, tests/test_policy.py"
+V1.2.4,1,Evidencia parcial,"backend/membership.py, backend/system_tools.py, tests/test_system_tools.py"
+V1.2.5,1,Evidencia parcial,"backend/membership.py, backend/system_tools.py, tests/test_system_tools.py"
 V1.2.6,2,Por evaluar,
 V1.2.7,2,Por evaluar,
 V1.2.8,2,Por evaluar,
@@ -40,23 +40,23 @@ V2.3.2,2,Por evaluar,
 V2.3.3,2,Por evaluar,
 V2.3.4,2,Por evaluar,
 V2.3.5,3,Por evaluar,
-V2.4.1,2,Evidencia parcial,"test_limit, backend/web.py"
+V2.4.1,2,Evidencia parcial,"backend/accounts.py, tests/test_central.py"
 V2.4.2,3,Por evaluar,
 V3.1.1,3,Por evaluar,
 V3.2.1,1,Por evaluar,
 V3.2.2,1,Por evaluar,
 V3.2.3,3,Por evaluar,
-V3.3.1,1,"Función ausente, confirmar alcance",
-V3.3.2,2,"Función ausente, confirmar alcance",
-V3.3.3,2,"Función ausente, confirmar alcance",
-V3.3.4,2,"Función ausente, confirmar alcance",
-V3.3.5,3,"Función ausente, confirmar alcance",
+V3.3.1,1,Evidencia parcial,"backend/gateway.py, tests/ui_managed.cjs"
+V3.3.2,2,Evidencia parcial,"backend/gateway.py, tests/ui_managed.cjs"
+V3.3.3,2,Evidencia parcial,"backend/gateway.py, tests/ui_managed.cjs"
+V3.3.4,2,Evidencia parcial,"backend/gateway.py, tests/ui_managed.cjs"
+V3.3.5,3,Evidencia parcial,"backend/gateway.py, tests/ui_managed.cjs"
 V3.4.1,1,Por evaluar,
-V3.4.2,1,Evidencia parcial,test_http_boundaries
-V3.4.3,2,Evidencia parcial,test_http_boundaries
-V3.4.4,2,Evidencia parcial,test_http_boundaries
-V3.4.5,2,Evidencia parcial,test_http_boundaries
-V3.4.6,2,Evidencia parcial,test_http_boundaries
+V3.4.2,1,Evidencia parcial,"backend/web.py, backend/central.py, tests/test_web.py"
+V3.4.3,2,Evidencia parcial,"backend/web.py, backend/central.py, tests/test_web.py"
+V3.4.4,2,Evidencia parcial,"backend/web.py, backend/central.py, tests/test_web.py"
+V3.4.5,2,Evidencia parcial,"backend/web.py, backend/central.py, tests/test_web.py"
+V3.4.6,2,Evidencia parcial,"backend/web.py, backend/central.py, tests/test_web.py"
 V3.4.7,3,Por evaluar,
 V3.4.8,3,Por evaluar,
 V3.5.1,1,Por evaluar,
@@ -78,17 +78,17 @@ V4.1.2,2,Por evaluar,
 V4.1.3,2,Por evaluar,
 V4.1.4,3,Por evaluar,
 V4.1.5,3,Por evaluar,
-V4.2.1,2,Evidencia parcial,test_invalid_framing
-V4.2.2,3,Evidencia parcial,test_invalid_framing
+V4.2.1,2,Evidencia parcial,"backend/web.py, backend/central.py, tests/test_web.py"
+V4.2.2,3,Evidencia parcial,"backend/web.py, backend/central.py, tests/test_web.py"
 V4.2.3,3,Por evaluar,
 V4.2.4,3,Por evaluar,
 V4.2.5,3,Por evaluar,
-V4.3.1,2,"Función ausente, confirmar alcance",
-V4.3.2,2,"Función ausente, confirmar alcance",
-V4.4.1,1,"Función ausente, confirmar alcance",
-V4.4.2,2,"Función ausente, confirmar alcance",
-V4.4.3,2,"Función ausente, confirmar alcance",
-V4.4.4,2,"Función ausente, confirmar alcance",
+V4.3.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V4.3.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V4.4.1,1,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V4.4.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V4.4.3,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V4.4.4,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
 V5.1.1,2,Por evaluar,
 V5.2.1,1,Por evaluar,
 V5.2.2,1,Por evaluar,
@@ -105,38 +105,38 @@ V5.4.3,2,Por evaluar,
 V6.1.1,1,Por evaluar,
 V6.1.2,2,Por evaluar,
 V6.1.3,2,Por evaluar,
-V6.2.1,1,Evidencia parcial,backend/access.py y test_setup
-V6.2.2,1,Por evaluar,
+V6.2.1,1,Evidencia parcial,"backend/access.py, backend/accounts.py, tests/test_web.py"
+V6.2.2,1,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
 V6.2.3,1,Por evaluar,
-V6.2.4,1,Por evaluar,
-V6.2.5,1,Por evaluar,
-V6.2.6,1,Por evaluar,
-V6.2.7,1,Por evaluar,
-V6.2.8,1,Evidencia parcial,backend/access.py y test_setup
-V6.2.9,2,Evidencia parcial,backend/access.py y test_setup
+V6.2.4,1,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V6.2.5,1,Evidencia parcial,"backend/access.py, backend/accounts.py, tests/test_web.py"
+V6.2.6,1,Evidencia parcial,"frontend/index.html, frontend/app.js"
+V6.2.7,1,Evidencia parcial,"frontend/index.html, frontend/app.js"
+V6.2.8,1,Evidencia parcial,"backend/access.py, backend/accounts.py, tests/test_web.py"
+V6.2.9,2,Evidencia parcial,"backend/access.py, backend/accounts.py, tests/test_web.py"
 V6.2.10,2,Por evaluar,
 V6.2.11,2,Por evaluar,
-V6.2.12,2,Por evaluar,
-V6.3.1,1,Por evaluar,
-V6.3.2,1,Por evaluar,
-V6.3.3,2,Por evaluar,
+V6.2.12,2,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V6.3.1,1,Evidencia parcial,"backend/accounts.py, tests/test_central.py"
+V6.3.2,1,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
+V6.3.3,2,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V6.3.4,2,Por evaluar,
-V6.3.5,3,Por evaluar,
-V6.3.6,3,Por evaluar,
-V6.3.7,3,Por evaluar,
-V6.3.8,3,Por evaluar,
-V6.4.1,1,Por evaluar,
-V6.4.2,1,Por evaluar,
-V6.4.3,2,Por evaluar,
-V6.4.4,2,Por evaluar,
+V6.3.5,3,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V6.3.6,3,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
+V6.3.7,3,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V6.3.8,3,Evidencia parcial,"backend/accounts.py, tests/test_central.py"
+V6.4.1,1,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
+V6.4.2,1,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
+V6.4.3,2,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
+V6.4.4,2,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V6.4.5,3,Por evaluar,
-V6.4.6,3,Por evaluar,
-V6.5.1,2,Por evaluar,
+V6.4.6,3,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V6.5.1,2,Brecha documentada,"backend/accounts.py, backend/membership.py, 02-DOCS/wiki/security/asvs-matrix.md"
 V6.5.2,2,Por evaluar,
-V6.5.3,2,Por evaluar,
-V6.5.4,2,Por evaluar,
-V6.5.5,2,Por evaluar,
-V6.5.6,3,Por evaluar,
+V6.5.3,2,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
+V6.5.4,2,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
+V6.5.5,2,Brecha documentada,"backend/accounts.py, backend/membership.py, 02-DOCS/wiki/security/asvs-matrix.md"
+V6.5.6,3,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V6.5.7,3,Por evaluar,
 V6.5.8,3,Por evaluar,
 V6.6.1,2,Por evaluar,
@@ -145,42 +145,42 @@ V6.6.3,2,Por evaluar,
 V6.6.4,3,Por evaluar,
 V6.7.1,3,Por evaluar,
 V6.7.2,3,Por evaluar,
-V6.8.1,2,"Función ausente, confirmar alcance",
-V6.8.2,2,"Función ausente, confirmar alcance",
-V6.8.3,2,"Función ausente, confirmar alcance",
-V6.8.4,2,"Función ausente, confirmar alcance",
+V6.8.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V6.8.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V6.8.3,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V6.8.4,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
 V7.1.1,2,Por evaluar,
 V7.1.2,2,Por evaluar,
 V7.1.3,2,Por evaluar,
-V7.2.1,1,Evidencia parcial,test_rotation_and_redaction
-V7.2.2,1,Evidencia parcial,test_rotation_and_redaction
-V7.2.3,1,Evidencia parcial,test_rotation_and_redaction
-V7.2.4,1,Evidencia parcial,test_rotation_and_redaction
-V7.3.1,2,Evidencia parcial,"test_expiry, test_logout"
-V7.3.2,2,Evidencia parcial,"test_expiry, test_logout"
-V7.4.1,1,Evidencia parcial,"test_expiry, test_logout"
-V7.4.2,1,Por evaluar,
+V7.2.1,1,Evidencia parcial,"backend/accounts.py, tests/test_managed.py, tests/test_central.py"
+V7.2.2,1,Evidencia parcial,"backend/accounts.py, tests/test_managed.py, tests/test_central.py"
+V7.2.3,1,Evidencia parcial,"backend/accounts.py, tests/test_managed.py, tests/test_central.py"
+V7.2.4,1,Evidencia parcial,"backend/accounts.py, tests/test_managed.py, tests/test_central.py"
+V7.3.1,2,Evidencia parcial,"backend/accounts.py, tests/test_central.py"
+V7.3.2,2,Evidencia parcial,"backend/accounts.py, tests/test_central.py"
+V7.4.1,1,Evidencia parcial,"backend/accounts.py, tests/test_managed.py, tests/test_central.py"
+V7.4.2,1,Evidencia parcial,"backend/accounts.py, tests/test_managed.py, tests/test_central.py"
 V7.4.3,2,Por evaluar,
-V7.4.4,2,Por evaluar,
-V7.4.5,2,Por evaluar,
+V7.4.4,2,Evidencia parcial,"frontend/index.html, frontend/app.js"
+V7.4.5,2,Evidencia parcial,"backend/accounts.py, tests/test_managed.py, tests/test_central.py"
 V7.5.1,2,Por evaluar,
 V7.5.2,2,Por evaluar,
 V7.5.3,3,Por evaluar,
-V7.6.1,2,"Función ausente, confirmar alcance",
-V7.6.2,2,"Función ausente, confirmar alcance",
-V8.1.1,1,Por evaluar,
-V8.1.2,2,Por evaluar,
-V8.1.3,3,Por evaluar,
+V7.6.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V7.6.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V8.1.1,1,Evidencia parcial,02-DOCS/wiki/security/threat-model.md
+V8.1.2,2,Evidencia parcial,02-DOCS/wiki/security/threat-model.md
+V8.1.3,3,Evidencia parcial,02-DOCS/wiki/security/threat-model.md
 V8.1.4,3,Por evaluar,
-V8.2.1,1,Evidencia parcial,"test_history, test_isolation, test_journal"
-V8.2.2,1,Evidencia parcial,"test_history, test_isolation, test_journal"
-V8.2.3,2,Por evaluar,
+V8.2.1,1,Evidencia parcial,"backend/gateway.py, backend/membership.py, tests/test_managed.py"
+V8.2.2,1,Evidencia parcial,"backend/gateway.py, backend/membership.py, tests/test_managed.py"
+V8.2.3,2,Evidencia parcial,"backend/gateway.py, backend/membership.py, tests/test_managed.py"
 V8.2.4,3,Por evaluar,
-V8.3.1,1,Por evaluar,
-V8.3.2,3,Por evaluar,
+V8.3.1,1,Evidencia parcial,"backend/gateway.py, backend/membership.py, tests/test_managed.py"
+V8.3.2,3,Evidencia parcial,"backend/gateway.py, backend/membership.py, tests/test_managed.py"
 V8.3.3,3,Por evaluar,
 V8.4.1,2,Por evaluar,
-V8.4.2,3,Por evaluar,
+V8.4.2,3,Evidencia parcial,"backend/gateway.py, backend/membership.py, tests/test_managed.py"
 V9.1.1,1,Por evaluar,
 V9.1.2,1,Por evaluar,
 V9.1.3,1,Por evaluar,
@@ -188,42 +188,42 @@ V9.2.1,1,Por evaluar,
 V9.2.2,2,Por evaluar,
 V9.2.3,2,Por evaluar,
 V9.2.4,2,Por evaluar,
-V10.1.1,2,"Función ausente, confirmar alcance",
-V10.1.2,2,"Función ausente, confirmar alcance",
-V10.2.1,2,"Función ausente, confirmar alcance",
-V10.2.2,2,"Función ausente, confirmar alcance",
-V10.2.3,3,"Función ausente, confirmar alcance",
-V10.3.1,2,"Función ausente, confirmar alcance",
-V10.3.2,2,"Función ausente, confirmar alcance",
-V10.3.3,2,"Función ausente, confirmar alcance",
-V10.3.4,2,"Función ausente, confirmar alcance",
-V10.3.5,3,"Función ausente, confirmar alcance",
-V10.4.1,1,"Función ausente, confirmar alcance",
-V10.4.2,1,"Función ausente, confirmar alcance",
-V10.4.3,1,"Función ausente, confirmar alcance",
-V10.4.4,1,"Función ausente, confirmar alcance",
-V10.4.5,1,"Función ausente, confirmar alcance",
-V10.4.6,2,"Función ausente, confirmar alcance",
-V10.4.7,2,"Función ausente, confirmar alcance",
-V10.4.8,2,"Función ausente, confirmar alcance",
-V10.4.9,2,"Función ausente, confirmar alcance",
-V10.4.10,2,"Función ausente, confirmar alcance",
-V10.4.11,2,"Función ausente, confirmar alcance",
-V10.4.12,3,"Función ausente, confirmar alcance",
-V10.4.13,3,"Función ausente, confirmar alcance",
-V10.4.14,3,"Función ausente, confirmar alcance",
-V10.4.15,3,"Función ausente, confirmar alcance",
-V10.4.16,3,"Función ausente, confirmar alcance",
-V10.5.1,2,"Función ausente, confirmar alcance",
-V10.5.2,2,"Función ausente, confirmar alcance",
-V10.5.3,2,"Función ausente, confirmar alcance",
-V10.5.4,2,"Función ausente, confirmar alcance",
-V10.5.5,2,"Función ausente, confirmar alcance",
-V10.6.1,2,"Función ausente, confirmar alcance",
-V10.6.2,2,"Función ausente, confirmar alcance",
-V10.7.1,2,"Función ausente, confirmar alcance",
-V10.7.2,2,"Función ausente, confirmar alcance",
-V10.7.3,2,"Función ausente, confirmar alcance",
+V10.1.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.1.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.2.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.2.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.2.3,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.3.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.3.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.3.3,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.3.4,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.3.5,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.1,1,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.2,1,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.3,1,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.4,1,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.5,1,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.6,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.7,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.8,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.9,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.10,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.11,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.12,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.13,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.14,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.15,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.4.16,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.5.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.5.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.5.3,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.5.4,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.5.5,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.6.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.6.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.7.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.7.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V10.7.3,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
 V11.1.1,2,Por evaluar,
 V11.1.2,2,Por evaluar,
 V11.1.3,3,Por evaluar,
@@ -239,21 +239,21 @@ V11.3.3,2,Por evaluar,
 V11.3.4,3,Por evaluar,
 V11.3.5,3,Por evaluar,
 V11.4.1,1,Por evaluar,
-V11.4.2,2,Por evaluar,
+V11.4.2,2,Evidencia parcial,"backend/access.py, backend/accounts.py, tests/test_web.py"
 V11.4.3,2,Por evaluar,
 V11.4.4,2,Por evaluar,
-V11.5.1,2,Evidencia parcial,test_rotation_and_redaction
+V11.5.1,2,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V11.5.2,3,Por evaluar,
 V11.6.1,2,Por evaluar,
 V11.6.2,3,Por evaluar,
 V11.7.1,3,Por evaluar,
 V11.7.2,3,Por evaluar,
-V12.1.1,1,Por evaluar,
+V12.1.1,1,Evidencia parcial,"backend/central.py, backend/revocation.py, tests/test_crl.py"
 V12.1.2,2,Por evaluar,
-V12.1.3,2,Por evaluar,
-V12.1.4,3,Por evaluar,
+V12.1.3,2,Evidencia parcial,"backend/central.py, backend/revocation.py, tests/test_crl.py"
+V12.1.4,3,Evidencia parcial,"backend/central.py, backend/revocation.py, tests/test_crl.py"
 V12.1.5,3,Por evaluar,
-V12.2.1,1,Por evaluar,
+V12.2.1,1,Evidencia parcial,"server/Caddyfile.example, server/netguard-web.service, 02-DOCS/wiki/security/operations.md"
 V12.2.2,1,Por evaluar,
 V12.3.1,2,Por evaluar,
 V12.3.2,2,Por evaluar,
@@ -270,10 +270,10 @@ V13.2.3,2,Por evaluar,
 V13.2.4,2,Por evaluar,
 V13.2.5,2,Por evaluar,
 V13.2.6,3,Por evaluar,
-V13.3.1,2,Por evaluar,
-V13.3.2,2,Por evaluar,
+V13.3.1,2,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V13.3.2,2,Evidencia parcial,"server/Caddyfile.example, server/netguard-web.service, 02-DOCS/wiki/security/operations.md"
 V13.3.3,3,Por evaluar,
-V13.3.4,3,Por evaluar,
+V13.3.4,3,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V13.4.1,1,Por evaluar,
 V13.4.2,2,Por evaluar,
 V13.4.3,2,Por evaluar,
@@ -281,7 +281,7 @@ V13.4.4,2,Por evaluar,
 V13.4.5,2,Por evaluar,
 V13.4.6,3,Por evaluar,
 V13.4.7,3,Por evaluar,
-V14.1.1,2,Por evaluar,
+V14.1.1,2,Evidencia parcial,02-DOCS/wiki/security/threat-model.md
 V14.1.2,2,Por evaluar,
 V14.2.1,1,Por evaluar,
 V14.2.2,2,Por evaluar,
@@ -302,7 +302,7 @@ V15.1.5,3,Por evaluar,
 V15.2.1,1,Por evaluar,
 V15.2.2,2,Por evaluar,
 V15.2.3,2,Por evaluar,
-V15.2.4,3,Evidencia parcial,security/tools.lock y workflow
+V15.2.4,3,Evidencia parcial,"security/tools.lock, security/pki.lock, .github/workflows/security.yml"
 V15.2.5,3,Por evaluar,
 V15.3.1,1,Por evaluar,
 V15.3.2,2,Por evaluar,
@@ -321,26 +321,26 @@ V16.2.2,2,Por evaluar,
 V16.2.3,2,Por evaluar,
 V16.2.4,2,Por evaluar,
 V16.2.5,2,Por evaluar,
-V16.3.1,2,Evidencia parcial,test_rotation_and_redaction
-V16.3.2,2,Evidencia parcial,test_rotation_and_redaction
-V16.3.3,2,Por evaluar,
+V16.3.1,2,Evidencia parcial,"backend/gateway.py, backend/journal.py, backend/central.py"
+V16.3.2,2,Evidencia parcial,"backend/gateway.py, backend/journal.py, backend/central.py"
+V16.3.3,2,Evidencia parcial,"backend/gateway.py, backend/journal.py, backend/central.py"
 V16.3.4,2,Por evaluar,
 V16.4.1,2,Por evaluar,
 V16.4.2,2,Por evaluar,
 V16.4.3,2,Por evaluar,
-V16.5.1,2,Evidencia parcial,"test_reject_redirect, test_no_fallback"
-V16.5.2,2,Evidencia parcial,"test_reject_redirect, test_no_fallback"
-V16.5.3,2,Evidencia parcial,"test_reject_redirect, test_no_fallback"
+V16.5.1,2,Evidencia parcial,"backend/central.py, backend/energy.py, tests/test_energy.py, tests/test_gate.py"
+V16.5.2,2,Evidencia parcial,"backend/central.py, backend/energy.py, tests/test_energy.py, tests/test_gate.py"
+V16.5.3,2,Evidencia parcial,"backend/central.py, backend/energy.py, tests/test_energy.py, tests/test_gate.py"
 V16.5.4,3,Por evaluar,
-V17.1.1,2,"Función ausente, confirmar alcance",
-V17.1.2,3,"Función ausente, confirmar alcance",
-V17.2.1,2,"Función ausente, confirmar alcance",
-V17.2.2,2,"Función ausente, confirmar alcance",
-V17.2.3,2,"Función ausente, confirmar alcance",
-V17.2.4,2,"Función ausente, confirmar alcance",
-V17.2.5,3,"Función ausente, confirmar alcance",
-V17.2.6,3,"Función ausente, confirmar alcance",
-V17.2.7,3,"Función ausente, confirmar alcance",
-V17.2.8,3,"Función ausente, confirmar alcance",
-V17.3.1,2,"Función ausente, confirmar alcance",
-V17.3.2,2,"Función ausente, confirmar alcance",
+V17.1.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V17.1.2,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V17.2.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V17.2.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V17.2.3,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V17.2.4,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V17.2.5,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V17.2.6,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V17.2.7,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V17.2.8,3,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V17.3.1,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md
+V17.3.2,2,"Función ausente, confirmar alcance",02-DOCS/wiki/security/asvs-matrix.md

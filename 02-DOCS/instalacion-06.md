@@ -29,6 +29,8 @@ No copiar el repositorio al cliente para trabajar. No ejecutar el instalador del
 4. Adaptar [la plantilla de Caddy](../server/Caddyfile.example) en el mismo servidor. Sustituir panel.example.org por el DNS configurado. Caddy debe finalizar TLS, conservar Host y sobrescribir las cabeceras de origen e IP del cliente. Mantener el puerto interno fuera de Internet. Comprobar la configuración antes de activarla. El instalador no configura DNS, proxy, NAT ni cortafuegos. Para exposición pública revisar antes la limitación de solicitudes, la protección contra saturación, TLS, renovación, red de administración independiente y la revisión de seguridad. Referencias de Caddy sobre [proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) y [HTTPS](https://caddyserver.com/docs/automatic-https).
 5. Abrir la URL HTTPS. En «Invitación o primer dispositivo» introducir solo la vinculación inicial del fundador, válida 30 minutos, junto al usuario, contraseña y TOTP. A partir de ahí el navegador queda autorizado. Si el primer código caduca y no queda ningún navegador aprobado, usar la recuperación por consola.
 
+Consultar el [procedimiento de recuperación y contingencia](wiki/security/operations.md) y las [limitaciones de autenticación](wiki/security/asvs-matrix.md) antes de aprobar esta versión.
+
 ## Otros clientes
 
 - Abrir la URL HTTPS. En navegadores compatibles elegir Instalar aplicación. Alternativamente descargar únicamente [client/install.py](../client/install.py), revisar y ejecutar con Python 3 sin elevación. Crea un acceso al sitio en el menú Inicio de Windows, escritorio de macOS o aplicaciones de Linux. No instala Python ni un servicio. La instalación no concede acceso.

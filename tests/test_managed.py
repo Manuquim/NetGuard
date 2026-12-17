@@ -52,6 +52,39 @@ class ManagedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.a.founder("owner",self.pw,self.key,self.hub.nodes,self.codes[0])
 
+    def test_recovery_scope_and_failed_attempt(self):
+        token=self.founder()
+        def invite(name):
+            return self.call("manage", token=token, action="invite", name=name,
+                             role="user", grants=self.grants, mfa=False)[1]["invite"]
+        credentials=dict(user="reader",password=self.pw,otp="")
+        self.assertEqual(self.call("redeem",invite=invite("reader"),**credentials)[0],200)
+        ref=self.call("login","second",**credentials)[1]["error"].split()[-1]
+        self.assertEqual(self.call("manage",token=token,action="approve",name="reader",id=ref)[0],200)
+        reader=self.call("login","second",**credentials)[1]["session"]
+        pending=invite("pending")
+        new_key=base64.b32encode(os.urandom(20)).decode()
+        new_pw=secrets.token_urlsafe(27)
+        with self.assertRaises(ValueError):
+            self.a.founder("wrong",new_pw,new_key,self.hub.nodes,self.codes[0])
+        self.assertEqual(self.call("manage",token=token,action="list")[0],200)
+        pair,codes=self.a.founder("owner",new_pw,new_key,self.hub.nodes,self.codes[0])
+        self.assertEqual(len(set(codes)),8)
+        self.assertFalse(set(codes).intersection(self.codes))
+        with self.assertRaises(ValueError):
+            self.a.founder("owner",new_pw,new_key,self.hub.nodes,self.codes[1])
+        self.assertEqual(self.call("manage",token=token,action="list")[0],401)
+        self.assertEqual(self.call("redeem",invite=pending,user="pending",password=self.pw,otp="")[0],400)
+        self.assertEqual(self.call("activity","second",reader)[0],200)
+        self.assertEqual(self.call("login",user="owner",password=self.pw,
+                                   otp=totp(self.key,int(time.time())//30))[0],401)
+        status,result=self.call("login","replacement",user="owner",password=new_pw,
+                                otp=totp(new_key,int(time.time())//30),pair=pair)
+        self.assertEqual(status,200)
+        devices=self.call("manage","replacement",result["session"],action="list")[1]["devices"]
+        self.assertEqual(sorted((name,approved) for _,name,approved in devices),
+                         [("owner",1),("reader",1)])
+
     def test_invite_device_acl(self):
         token=self.founder()
         def admin(action,**params):

@@ -61,11 +61,14 @@
       "evidence": [
         "security/evidencias.md",
         "backend/web.py",
-        "tests/test_web.py"
+        "tests/test_web.py",
+        "backend/gateway.py",
+        "backend/membership.py",
+        "tests/test_managed.py"
       ],
       "reason": "",
-      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
-      "reviewed_at": "2026-12-13"
+      "reviewed_by": "Codex · contraste técnico de evidencias 0.6.0-rc1, sin aprobación humana",
+      "reviewed_at": "2026-12-17"
     },
     {
       "id": "A02",
@@ -73,11 +76,15 @@
       "evidence": [
         "security/evidencias.md",
         "scripts/netguard-web.service",
-        "tests/test_web.py"
+        "tests/test_web.py",
+        "server/netguard-web.service",
+        "server/Caddyfile.example",
+        "scripts/install-server.sh",
+        "tests/test_server_dependencies.py"
       ],
       "reason": "",
-      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
-      "reviewed_at": "2026-12-13"
+      "reviewed_by": "Codex · contraste técnico de evidencias 0.6.0-rc1, sin aprobación humana",
+      "reviewed_at": "2026-12-17"
     },
     {
       "id": "A03",
@@ -87,11 +94,13 @@
         "security/tools.lock",
         ".github/workflows/security.yml",
         "tests/test_gate.py",
-        "scripts/check_bandit_sites.py"
+        "scripts/check_bandit_sites.py",
+        "security/pki.lock",
+        "backend/updates.py"
       ],
       "reason": "",
-      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
-      "reviewed_at": "2026-12-13"
+      "reviewed_by": "Codex · contraste técnico de evidencias 0.6.0-rc1, sin aprobación humana",
+      "reviewed_at": "2026-12-17"
     },
     {
       "id": "A04",
@@ -100,11 +109,15 @@
         "security/evidencias.md",
         "backend/access.py",
         "backend/web.py",
-        "tests/test_web.py"
+        "tests/test_web.py",
+        "backend/accounts.py",
+        "backend/central.py",
+        "backend/revocation.py",
+        "tests/test_crl.py"
       ],
       "reason": "",
-      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
-      "reviewed_at": "2026-12-13"
+      "reviewed_by": "Codex · contraste técnico de evidencias 0.6.0-rc1, sin aprobación humana",
+      "reviewed_at": "2026-12-17"
     },
     {
       "id": "A05",
@@ -115,11 +128,12 @@
         "backend/journal.py",
         "tests/test_policy.py",
         "backend/system_tools.py",
-        "tests/test_system_tools.py"
+        "tests/test_system_tools.py",
+        "backend/membership.py"
       ],
       "reason": "",
-      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
-      "reviewed_at": "2026-12-13"
+      "reviewed_by": "Codex · contraste técnico de evidencias 0.6.0-rc1, sin aprobación humana",
+      "reviewed_at": "2026-12-17"
     },
     {
       "id": "A06",
@@ -127,11 +141,14 @@
       "evidence": [
         "security/evidencias.md",
         "02-DOCS/wiki/security/threat-model.md",
-        "tests/test_inventory.py"
+        "tests/test_inventory.py",
+        "02-DOCS/wiki/security/asvs-matrix.md",
+        "backend/energy.py",
+        "tests/test_energy.py"
       ],
       "reason": "",
-      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
-      "reviewed_at": "2026-12-13"
+      "reviewed_by": "Codex · contraste técnico de evidencias 0.6.0-rc1, sin aprobación humana",
+      "reviewed_at": "2026-12-17"
     },
     {
       "id": "A07",
@@ -139,11 +156,16 @@
       "evidence": [
         "security/evidencias.md",
         "backend/access.py",
-        "tests/test_web.py"
+        "tests/test_web.py",
+        "backend/accounts.py",
+        "backend/membership.py",
+        "tests/test_managed.py",
+        "tests/test_central.py",
+        "tests/ui_managed.cjs"
       ],
       "reason": "",
-      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
-      "reviewed_at": "2026-12-13"
+      "reviewed_by": "Codex · contraste técnico de evidencias 0.6.0-rc1, sin aprobación humana",
+      "reviewed_at": "2026-12-17"
     },
     {
       "id": "A08",
@@ -151,11 +173,13 @@
       "evidence": [
         "security/evidencias.md",
         ".github/workflows/security.yml",
-        "tests/test_gate.py"
+        "tests/test_gate.py",
+        "tests/test_server_dependencies.py",
+        "scripts/install-server.sh"
       ],
       "reason": "",
-      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
-      "reviewed_at": "2026-12-13"
+      "reviewed_by": "Codex · contraste técnico de evidencias 0.6.0-rc1, sin aprobación humana",
+      "reviewed_at": "2026-12-17"
     },
     {
       "id": "A09",
@@ -164,11 +188,13 @@
         "security/evidencias.md",
         "backend/journal.py",
         "tests/test_web.py",
-        "02-DOCS/wiki/security/operations.md"
+        "02-DOCS/wiki/security/operations.md",
+        "backend/gateway.py",
+        "backend/central.py"
       ],
       "reason": "",
-      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
-      "reviewed_at": "2026-12-13"
+      "reviewed_by": "Codex · contraste técnico de evidencias 0.6.0-rc1, sin aprobación humana",
+      "reviewed_at": "2026-12-17"
     },
     {
       "id": "A10",
@@ -177,11 +203,13 @@
         "security/evidencias.md",
         "backend/agent.py",
         "tests/test_web.py",
-        "tests/test_gate.py"
+        "tests/test_gate.py",
+        "tests/test_energy.py",
+        "tests/test_server_dependencies.py"
       ],
       "reason": "",
-      "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
-      "reviewed_at": "2026-12-13"
+      "reviewed_by": "Codex · contraste técnico de evidencias 0.6.0-rc1, sin aprobación humana",
+      "reviewed_at": "2026-12-17"
     }
   ],
   "scope": "Código 0.3 en laboratorio. Revisión técnica de implementación; la aprobación personal del PR y del despliegue son independientes."
