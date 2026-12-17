@@ -6,9 +6,14 @@ After=network.target docker.service
 User=root
 Group=netguard
 RuntimeDirectory=netguard
+RuntimeDirectoryPreserve=yes
 RuntimeDirectoryMode=0750
 WorkingDirectory=/opt/netguard
 Environment=NG_ENFORCE=0
+# Only this isolated Python invocation runs outside the mount sandbox.
+# Preserve any existing UFW lock, including its inode and contents.
+ExecStartPre=+/usr/bin/python3 -ISB -c "import os, stat, sys; p='/run/ufw.lock'; enabled=os.access('/usr/sbin/ufw', os.X_OK); enabled or os.path.lexists(p) or sys.exit(0); fd=os.open(p, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | (os.O_CREAT if enabled else 0), 0o600); s=os.fstat(fd); os.close(fd); sys.exit(0 if stat.S_ISREG(s.st_mode) and s.st_uid == 0 and s.st_nlink == 1 and not s.st_mode & 0o022 else 'Unsafe UFW lock')"
+ReadWritePaths=-/run/ufw.lock
 ExecStart=/usr/bin/python3 -EsB backend/agent.py
 Restart=on-failure
 ProtectSystem=strict

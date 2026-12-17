@@ -1,0 +1,11 @@
+{
+  "ip": "100.100.10.2",
+  "publisher": "100.100.10.5",
+  "publisher_cert": "/etc/netguard-pull/publisher.crt",
+  "cert": "/etc/netguard-pull/transport.crt",
+  "key": "/etc/netguard-pull/transport.key",
+  "ca": "/etc/netguard-pull/ca.crt",
+  "profiles": {
+    "norte": "/etc/netguard-pull/norte.crt"
+  }
+}

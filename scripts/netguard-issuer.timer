@@ -1,0 +1,9 @@
+[Unit]
+Description=Check NetGuard certificates every day
+[Timer]
+OnCalendar=daily
+OnBootSec=2min
+RandomizedDelaySec=15min
+Persistent=true
+[Install]
+WantedBy=timers.target

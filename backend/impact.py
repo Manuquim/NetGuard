@@ -26,6 +26,7 @@ def preview(data,rule):
         if rule["direction"]=="output" and r["direction"]=="listen":
             continue
         matches.append([r["app"],r["local"],r["remote"],"Protegido" if r["protected"] else
+                        "Revisar gestión" if r.get("management") else
                         "Posible" if r["direction"] in ("unknown","listen") else "Coincide"])
-    return dict(matches=matches,protected=sum(x[-1]=="Protegido" for x in matches),
+    return dict(matches=matches,management=sum(x[-1]=="Revisar gestión" for x in matches),protected=sum(x[-1]=="Protegido" for x in matches),
                 total=len(matches),partial=data["total"]>len(data["rows"]))

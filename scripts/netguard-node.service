@@ -1,0 +1,31 @@
+[Unit]
+Description=NetGuard node HTTPS on Tailscale
+After=network-online.target tailscaled.service
+Wants=network-online.target
+Requires=tailscaled.service
+
+After=netguard-agent.service
+Requires=netguard-agent.service
+
+[Service]
+User=netguard
+Group=netguard
+StateDirectory=netguard-node
+StateDirectoryMode=0700
+WorkingDirectory=/opt/netguard
+ExecStart=/usr/bin/python3 -EsB backend/central.py /etc/netguard/node.json
+Restart=on-failure
+RestartSec=10s
+TimeoutStartSec=115s
+Type=notify
+NotifyAccess=main
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -38,8 +38,12 @@ jobs:
       - name: Analizar scripts y árbol de trabajo
         run: |
           bash -n scripts/install.sh
+          bash -n scripts/install-server.sh
+          node --check frontend/modules.js
           node --check frontend/app.js
           gitleaks dir . --redact --no-banner
+      - name: Revisar hallazgos sin omitir excepciones de Bandit
+        run: python scripts/check_bandit_sites.py
       - name: Validar plan completo y ejecutar los cuatro controles
         run: python scripts/security_check.py
       - name: Identificar la evidencia de esta ejecución

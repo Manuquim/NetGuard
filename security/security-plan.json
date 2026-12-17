@@ -25,7 +25,7 @@
         "bandit",
         "-r",
         "backend",
-        "-ll"
+        "-l"
       ],
       "timeout_seconds": 600
     },
@@ -86,7 +86,8 @@
         "security/evidencias.md",
         "security/tools.lock",
         ".github/workflows/security.yml",
-        "tests/test_gate.py"
+        "tests/test_gate.py",
+        "scripts/check_bandit_sites.py"
       ],
       "reason": "",
       "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",
@@ -112,7 +113,9 @@
         "security/evidencias.md",
         "backend/policy.py",
         "backend/journal.py",
-        "tests/test_policy.py"
+        "tests/test_policy.py",
+        "backend/system_tools.py",
+        "tests/test_system_tools.py"
       ],
       "reason": "",
       "reviewed_by": "Codex · revisión técnica automatizada del código, sin aprobación humana",

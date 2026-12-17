@@ -1,0 +1,95 @@
+const {chromium}=require("playwright")
+const assert=require("node:assert")
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+ try{
+ const p=await b.newPage()
+ p.setDefaultTimeout(3500)
+ p.on('pageerror',console.error)
+ p.on('dialog',d=>d.accept())
+ await p.goto(process.argv[2])
+ const key=require("crypto").randomUUID()
+ for(let i=0;i<2;i++){
+ await p.fill('#user','pruebas');await p.fill('#key',key)
+ if(!i)await p.fill('#confirmKey',key)
+ await p.click('#enter')
+ if(!i)await p.waitForSelector('#confirmKey',{state:'hidden'})
+ }
+ const nav=t=>p.locator('#nav button').filter({hasText:t}).click()
+ await nav('Módulos')
+ for(const n of await p.locator('.moduleGrid [aria-pressed]').all())await n.click()
+ assert.equal(await p.locator('.moduleGrid [aria-pressed=true]').count(),6)
+ await nav('Certificados');await p.waitForSelector('text=Sin evidencia de comprobación CRL')
+ await nav('Ruta Tailscale');await p.click('text=Medir ruta');await p.waitForSelector('text=24 ms')
+ await nav('Energía');await p.waitForSelector('text=Laboratorio · sin lectura real')
+ const upload=r=>p.setInputFiles('input[type=file]',{name:'a.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(r))})
+ await upload({});await p.waitForSelector('text=Informe incompatible')
+ await upload({version:'0.1.0',timestamp:new Date().toISOString(),scope:'whole_device',watts:31,quality:'measured',energy_wh:13,energy_quality:'estimated'})
+ await p.waitForSelector('text=31 W')
+ await nav('Exposición');await p.waitForSelector('text=Puntos de revisión')
+ await nav('Bloqueo seguro');await p.click('#content button');await p.fill('#port','8443');await p.click('#preview');await p.click('#apply')
+ await p.click('#keep');await p.waitForSelector('#keep',{state:'hidden'})
+ await p.click('#clear');await p.waitForSelector('#active',{state:'hidden'})
+ await nav('Cambios de reglas')
+ assert((await p.innerText('#content')).includes('confirm · pruebas'))
+ await nav('Módulos');await p.locator('.moduleGrid [aria-pressed]').first().click()
+ assert.equal(await p.locator('#nav button:visible').count(),17)
+ await p.setViewportSize({width:390,height:840})
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ console.log('UI OK')
+ const c=await b.newPage()
+ c.setDefaultTimeout(4500)
+ const errors=[]
+ c.on('pageerror',err=>errors.push(err))
+ const sample=await p.evaluate(()=>state)
+ await c.route("**/status",r=>r.fulfill({json:{central:true,setup:false}}))
+ await c.route("**/api",r=>{
+  const req=r.request().postDataJSON()
+  if(req.op==="login"){
+   assert.equal(req.otp,"012345")
+   return r.fulfill({json:{user:"ana",session:"fixture",servers:{alpha:"lectura",beta:"operador"}}})
+  }
+  if(req.op==="energy"){
+   assert.equal(req.source,"alpha")
+   return r.fulfill({json:{version:"0.1.0",timestamp:new Date().toISOString(),scope:"whole_device",source:"external_meter",watts:47,quality:"measured",energy_wh:2,energy_quality:"estimated",covered_seconds:150,gaps:0}})
+  }
+  if(req.op==="state"){
+   const control=req.source==="beta"
+   return r.fulfill({json:{...sample,central:true,source:req.source,role:control?"operador":"lectura",
+    enabled:control,active:{label:"ejemplo",seconds:55,trial:control?"ticket":null},
+    inventory:{...sample.inventory,name:req.source}}})
+  }
+  return r.fulfill({json:{}})
+ })
+ await c.goto(process.argv[2])
+ await c.fill("#user","ana");await c.fill("#key",key);await c.fill("#otp","012345")
+ await c.click("#enter")
+ await c.waitForSelector("#machine:text('alpha')")
+ assert.equal(await c.locator("#source option").count(),2)
+ assert(await c.isHidden("#clear")&&await c.isHidden("#keep"))
+ await c.selectOption("#source","beta")
+ await c.waitForSelector("#machine:text('beta')")
+ assert(await c.isVisible("#clear")&&await c.isVisible("#keep"))
+ await c.selectOption("#source","alpha")
+ await c.waitForSelector("#machine:text('alpha')")
+ assert(await c.isHidden("#clear")&&await c.isHidden("#keep"))
+ await c.locator("#nav button").filter({hasText:"Módulos"}).click()
+ await c.locator(".moduleGrid article").filter({hasText:"Energía"}).locator("[aria-pressed=false]").click()
+ await c.locator("#nav button").filter({hasText:"Energía"}).click()
+ await c.waitForSelector("text=47 W · medida")
+ await c.waitForSelector("text=2 Wh · estimados")
+ assert.deepEqual(errors,[])
+ console.log('Central UI OK')
+ if(process.env.NG_BATTERY_TEST==="1"){
+  await p.setViewportSize({width:1366,height:900})
+  await p.bringToFront()
+  p.setDefaultTimeout(30000)
+  await p.selectOption("#source","Windows")
+  await p.waitForFunction(()=>state?.source==="Windows")
+  await nav("Energía")
+  await p.waitForSelector("text=Batería Windows")
+  await p.waitForSelector("text=Wh · estimados")
+  console.log("WATT OK",await p.locator("#content article").first().innerText())
+ }
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

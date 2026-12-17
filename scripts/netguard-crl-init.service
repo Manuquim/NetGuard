@@ -1,0 +1,34 @@
+[Unit]
+Description=NetGuard CRL init
+RequiresMountsFor=/srv/netguard/authority
+AssertPathIsMountPoint=/srv/netguard/authority
+
+[Service]
+Type=oneshot
+User=netguard-issuer
+Group=netguard-issuer
+StateDirectory=netguard-issuer
+StateDirectoryMode=0755
+WorkingDirectory=/opt/netguard
+ExecStart=/usr/bin/python3 -EsB backend/revocation.py ca init
+LoadCredentialEncrypted=issuer.key:/srv/netguard/authority/issuer.cred
+PrivateNetwork=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemorySwapMax=0
+LimitCORE=0
+TimeoutStartSec=90s
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077

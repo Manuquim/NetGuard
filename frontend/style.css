@@ -50,3 +50,26 @@ header{position:sticky;top:0;z-index:5;justify-content:flex-start;padding-inline
 @media(max-width:1140px){.overview{grid-template-columns:100%}}
 @media(max-width:900px){body:has(#nav:not([hidden])){overflow:hidden}#nav{width:min(265px,85vw);box-shadow:6px 0 22px #102e4124}}
 @media(max-width:640px){header{gap:8px;padding:10px 12px}#mode{order:5;width:100%;font-size:11px}strong{font-size:18px}#exit{padding:8px}#menuToggle{padding:7px}}
+
+.moduleGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.moduleGrid article{margin:0;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
+.moduleGrid article>*:nth-child(-n+2){grid-column:1/-1;margin:0}
+.moduleGrid p{min-height:4.5em}
+.moduleGrid button{align-self:end}
+.moduleGrid [aria-pressed=true]{color:white;background:#126452}
+#nav button[hidden],.moduleGrid [hidden],#keep[hidden]{display:none}
+#content input[type=file]{max-width:100%}
+
+.tools.fleet{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%}
+.fleet #identity{order:3;padding:6px 12px;border-radius:20px;background:#dcefeb;color:#135649;font-size:13px;overflow-wrap:anywhere}
+.fleet #source{max-width:100%;font-weight:600}
+#serverLabel{color:#486175;font-size:13px}
+#otp{letter-spacing:.25em;font-variant-numeric:tabular-nums}
+
+#members fieldset{display:flex;flex-wrap:wrap;gap:12px;border:1px solid #ccdce2;margin:14px 0}
+#members label{display:flex;align-items:center;gap:6px}
+#members input[type=checkbox]{width:auto}
+#members button{margin:4px}
+#notice,#secret{overflow-wrap:anywhere;user-select:all}
+#join{margin:12px 0}
+#join summary{cursor:pointer}

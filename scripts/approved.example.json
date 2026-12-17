@@ -1,0 +1,18 @@
+{
+  "hub": {
+    "sha256": "REEMPLAZAR_SHA256_DER_DE_LA_PLANTILLA",
+    "until": "REEMPLAZAR_FECHA_ISO8601_CON_ZONA"
+  },
+  "client": {
+    "sha256": "REEMPLAZAR_SHA256_DER_DE_LA_PLANTILLA",
+    "until": "REEMPLAZAR_FECHA_ISO8601_CON_ZONA"
+  },
+  "norte": {
+    "sha256": "REEMPLAZAR_SHA256_DER_DE_LA_PLANTILLA",
+    "until": "REEMPLAZAR_FECHA_ISO8601_CON_ZONA"
+  },
+  "sur": {
+    "sha256": "REEMPLAZAR_SHA256_DER_DE_LA_PLANTILLA",
+    "until": "REEMPLAZAR_FECHA_ISO8601_CON_ZONA"
+  }
+}

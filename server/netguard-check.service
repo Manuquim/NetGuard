@@ -1,0 +1,15 @@
+[Unit]
+Description=NetGuard stable release metadata
+
+[Service]
+Type=oneshot
+User=netguard
+Group=netguard
+ExecStart=/usr/bin/python3 -EsB /opt/netguard/backend/updates.py
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/netguard
+NoNewPrivileges=true
+PrivateTmp=true
+TimeoutStartSec=30
+UMask=0077

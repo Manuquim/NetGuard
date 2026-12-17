@@ -17,7 +17,7 @@
 
 ## Triaje de Bandit
 
-La primera pasada indicó seis avisos medios. Cuatro B104 eran valores comodín de inventario y simulación. Se representan con IPv4Address(0) para distinguirlos del bind real, que continúa en loopback. B310 se resolvió con HTTPSConnection, destino fijo, sin reenvío del token por redirección. Para B103 se redujo el permiso del socket Unix de 0660 a 0620. La escritura de grupo permite la conexión del panel no privilegiado en Linux. El único nosec B103 está localizado y documentado en esa instrucción. No se excluyen reglas globalmente. Comprobar grupo dedicado, directorio 0750 y acceso de terceros en VM antes de cualquier despliegue.
+La primera pasada indicó seis avisos medios. Cuatro B104 eran valores comodín de inventario y simulación. Se representan con IPv4Address(0) para distinguirlos del bind real, que continúa en loopback. B310 se resolvió con HTTPSConnection, destino fijo, sin reenvío del token por redirección. Para B103 se redujo el permiso del socket Unix de 0660 a 0620. La escritura de grupo permite la conexión del panel no privilegiado en Linux. El nosec B103 está localizado y documentado en esa instrucción. No se excluyen reglas globalmente. Comprobar grupo dedicado, directorio 0750 y acceso de terceros en VM antes de cualquier despliegue.
 
 ## Reproducción
 
@@ -25,8 +25,16 @@ Python 3.12 en entorno virtual aislado, instalar con python -m pip install --onl
 
 ## Límites de entrega
 
-Responsable de seguimiento por titularidad del repositorio: @Manuquim. Antes de integrar, revisar cambios de seguridad y hallazgos de severidad baja de Bandit. Antes de desplegar, cerrar aplicabilidad ASVS, MFA, recuperación, pruebas en Debian y protección efectiva de rama. El plan de GitHub actual no permite configurar protección en este repositorio privado. Mantener el PR sin fusionar mientras falte revisión. No existe autorización de instalación.
+Responsable de seguimiento por titularidad del repositorio: @Manuquim. Antes de integrar, revisar los cambios de seguridad y las excepciones puntuales de Bandit. Antes de desplegar, cerrar aplicabilidad ASVS, MFA, recuperación, pruebas en Debian y protección efectiva de rama. El plan de GitHub actual no permite configurar protección en este repositorio privado. Mantener el PR sin fusionar mientras falte revisión. No existe autorización de instalación.
 
-## Ejecución Windows de desarrollo
+## Ejecución previa en Windows · cb55a2a
 
 El modo completo pasó con Python 3.12.14 y 27 pruebas, incluida la escucha local. Gitleaks no encontró secretos en la copia de trabajo ni en el historial disponible. pip-audit no identificó vulnerabilidades conocidas en el entorno aislado. Bandit registró cero avisos altos o medios tras el triaje anterior y cuatro bajos B404/B603 por importar subprocess y ejecutar procesos sin shell en agent.py e inventory.py. Se revisaron las dos llamadas: argumentos separados, herramientas locales de ruta restringida y timeout. Conservar su revisión en cada cambio de comandos. Responsable del seguimiento: titular del repositorio, antes de fusionar. Consultar la ejecución de GitHub para la verificación independiente del commit y su historial.
+
+## Cierre técnico de los cuatro avisos bajos B404 y B603
+
+Los dos adaptadores ya no importan subprocess ni construyen lanzamientos independientes. backend/system_tools.py reúne las operaciones. En Windows se usa la ruta de sistema obtenida de la API nativa, tres invocaciones invariables, PowerShell sin perfiles con módulo del sistema y entorno mínimo. En Linux se comprueban ejecutables del sistema, propietario y permisos, comandos admitidos, identificadores Docker completos y descriptores de red. Las políticas se generan con compile_rule y viajan por stdin. No se admiten comandos arbitrarios desde la API. Se conservan límites temporales y ejecución sin shell.
+
+Bandit avisa incluso cuando el proceso es necesario y los argumentos están limitados. Se aceptan de manera localizada B404 en la importación y B603 en el único lanzamiento, sujetos a revisión personal del PR. No se afirma que la pasada bruta esté vacía. La excepción B103 previa sigue limitada al socket Unix. El control principal usa -l y falla desde severidad baja. scripts/check_bandit_sites.py vuelve a revisar todo backend con --ignore-nosec. Falla si las tres ubicaciones lógicas, instrucciones o identificadores difieren o si Bandit no completa el análisis.
+
+Pruebas: tests/test_system_tools.py comprueba argumentos, aislamiento, rechazo de operaciones desconocidas, tipos, protección de la escritura y catálogo de excepciones. En Windows se comprueban las lecturas locales reales con NG_LOCAL_TEST=1. Las pruebas de namespace y nft de Linux usan procesos simulados. Falta validar en una VM autorizada el propietario y las rutas de los binarios, el grupo del socket y la disponibilidad efectiva de las utilidades. Estos cambios no permiten desplegar ni sustituir la revisión humana.

@@ -26,5 +26,10 @@ node_modules/
 *.tar.gz
 *.zip
 *.log
+*.db
+*.db-*
+*.p8
+*.cred
+remote.json
 admin.json
 panel.env

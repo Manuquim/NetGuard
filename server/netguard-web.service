@@ -1,0 +1,25 @@
+[Unit]
+Description=NetGuard managed gateway
+After=netguard-agent.service
+Requires=netguard-agent.service
+
+[Service]
+User=netguard
+StateDirectory=netguard
+StateDirectoryMode=0700
+UMask=0077
+Group=netguard
+Environment=NG_MODE=live
+EnvironmentFile=/etc/netguard/panel.env
+WorkingDirectory=/opt/netguard
+ExecStart=/usr/bin/python3 -EsB backend/gateway.py
+Restart=on-failure
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

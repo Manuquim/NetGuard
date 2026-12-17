@@ -1,5 +1,7 @@
 from access import Access
 import inventory
+import secrets
+from system_tools import probe_route, ToolError
 from journal import Journal
 from impact import preview
 journal = None
@@ -7,6 +9,7 @@ cache = {}
 import json
 import os
 import socket
+import sqlite3
 import threading
 import time
 import http.client
@@ -24,11 +27,13 @@ HOST = "127.0.0.1:8940" if DEMO else "127.0.0.1:8941"
 lock = threading.Lock()
 sample = None
 next_ai = 0
+next_probe = 0
+probe_lock = threading.Lock()
 
 
 def demo(req):
     global sample
-    if sample and sample["until"]<=time.monotonic():
+    if sample and sample.get("confirmBy",sample["until"])<=time.monotonic():
         sample = None
     targets = {"host":"Linux","unit:nginx.service":"nginx.service","docker:"+"a"*64:"Docker /api","docker:"+"b"*64:"Docker /datos","docker:"+"c"*64:"Docker /sandbox"}
     if req["op"]=="apply":
@@ -37,6 +42,12 @@ def demo(req):
             raise ValueError
         compile_rule(r, "system.slice/nginx.service" if r["target"].startswith("unit:") else None)
         sample=dict(rule=r,label=targets[r["target"]],until=time.monotonic()+300)
+        if req.get("guard") is True:
+            sample.update(trial=secrets.token_hex(16), confirmBy=sample["until"]-240)
+    if req["op"]=="confirm":
+        if not sample or not sample.get("trial") or sample["trial"]!=req["ticket"]:
+            raise ValueError
+        del sample["trial"],sample["confirmBy"]
     if req["op"]=="clear":
         sample=None
     rows=[]
@@ -56,7 +67,7 @@ def demo(req):
                          direction=direction,lp=lp,ip=ip if rp!="*" else "",rp=rp,proto="udp" if app=="tailscaled" else "tcp",
                          local=addr+":"+lp,remote=ip+":"+rp,state="LISTEN" if rp=="*" else "ESTAB"))
     return dict(inventory=inventory.example(),rows=rows,targets=targets,enabled=True,total=len(rows),warnings=[],
-                active=dict(sample,seconds=int(sample["until"]-time.monotonic())) if sample else None)
+                active=dict(sample,seconds=int(sample.get("confirmBy",sample["until"])-time.monotonic())) if sample else None)
 
 
 def agent(req):
@@ -83,18 +94,40 @@ def snapshot(source):
         raise ValueError
     inventory.annotate(result)
     if journal:
-        journal.capture(source,result)
+        try:
+            journal.capture(source,result)
+        except sqlite3.Error:
+            result.update(history=[],events=[])
+            result["warnings"].append("Historial no disponible. Estado obtenido del agente.")
     result.update(source=source,demo=DEMO,ai=bool(os.getenv("OPENAI_API_KEY")),
                   windows=DEMO and os.name=="nt",stamp=int(time.time()))
     cache[source]=(time.monotonic(),result)
     return result
 
 
-def action(req):
-    global next_ai
+def action(req, operator=None):
+    global next_ai, next_probe
     source=req.get("source","Laboratorio" if DEMO else "Linux")
     if source not in (("Windows","Laboratorio") if DEMO else ("Linux",)):
         raise ValueError
+    if req["op"]=="energy":
+        if source=="Laboratorio":
+            return {"demo": True}
+        from energy import device
+        return device.snapshot()
+    if req["op"]=="route":
+        if source=="Laboratorio":
+            return dict(route="DERP (demo)",ms=24)
+        if source!="Linux":
+            raise ValueError
+        with probe_lock:
+            if time.monotonic()<next_probe:
+                return {"error":"Espera 15 s entre pruebas."}
+            next_probe=time.monotonic()+15
+        try:
+            return probe_route()
+        except (KeyError,ValueError,OSError,ToolError):
+            return {"error":"Sin ruta verificable. Revisa NG_TS_PEER y el servicio Tailscale."}
     with lock:
         op=req["op"]
         if op=="state":
@@ -108,9 +141,45 @@ def action(req):
         if op!="summary":
             if source=="Windows":
                 raise ValueError
-            result=agent(req)
+            warning = "Registro incompleto. Comprueba el estado antes de repetir la operación."
+            audit_failed = False
+            actor = {"user":operator} if operator else getattr(access,"record",None) or {}
+            event = op+" · "+(actor["user"] if isinstance(actor,dict) and "user" in actor else "admin")+" · "+secrets.token_hex(4)
+            if op=="apply":
+                rule=req["rule"]
+                values = [rule[k] for k in ("target","direction","proto","ip","port")]
+                if any(type(v) is not str or len(v)>256 or not v.isprintable() for v in values):
+                    raise ValueError
+                event+=" · "+" ".join(v or "*" for v in values)
+                if req.get("guard") is True:
+                    event+=" · prueba 60 s"
+            try:
+                log(source,event+" · solicitado")
+            except sqlite3.Error:
+                if op != "clear":
+                    return {"error":"Registro no disponible. No se envió la operación."}
+                audit_failed = True  # Never prevent removal solely for a journal outage.
             cache.pop(source,None)
-            log(source,op+" · "+("rechazado" if "error" in result else "aceptado"))
+            if op=="apply":
+                impact=preview(snapshot(source),req["rule"])
+                if impact["protected"] or impact["management"]:
+                    log(source,event+" · protegido")
+                    raise ValueError
+            cache.pop(source,None)
+            try:
+                result=agent(req)
+            except (OSError, json.JSONDecodeError):
+                try:
+                    log(source,event+" · desconocido")
+                except sqlite3.Error:
+                    audit_failed=True
+                return {"error":"Resultado desconocido. Consulta el estado antes de repetir."}
+            try:
+                log(source,event+" · "+("rechazado" if "error" in result else "aceptado"))
+            except sqlite3.Error:
+                audit_failed = True
+            if audit_failed:
+                result["auditWarning"]=warning
             result.update(demo=DEMO,ai=bool(os.getenv("OPENAI_API_KEY")))
             return result
         if time.monotonic()<next_ai or not os.getenv("OPENAI_API_KEY"):
@@ -157,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        files={"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),"/style.css":("style.css","text/css")}
+        files={"/modules.js":("modules.js","text/javascript"),"/":("index.html","text/html"),"/app.js":("app.js","text/javascript"),"/style.css":("style.css","text/css")}
         if self.path=="/status" and self.headers.get("Host")==HOST:
             return self.reply(200,json.dumps(dict(setup=access.record is None,demo=DEMO)).encode())
         if self.path not in files or self.headers.get("Host")!=HOST:
@@ -170,11 +239,6 @@ class Handler(BaseHTTPRequestHandler):
             any(len(self.headers.get_all(k,[])) != 1 for k in ("Host","Origin","Content-Length","Content-Type")) or
             len(self.headers.get_all("Authorization",[])) > 1):
             return self.reply(400,b"{}")
-        expected = HOST
-        if (self.path!="/api" or self.headers.get("Host")!=expected or
-            self.headers.get("Origin")!="http://"+expected or
-            self.headers.get_content_type()!="application/json"):
-            return self.reply(403,b"{}")
         try:
             self.connection.settimeout(8)
             size=int(self.headers["Content-Length"])
@@ -183,6 +247,12 @@ class Handler(BaseHTTPRequestHandler):
             raw=self.rfile.read(size)
             if len(raw)!=size:
                 raise ValueError
+            # Consume only bounded frames to avoid a TCP reset on Windows.
+            # Reject the origin before parsing JSON or authorizing any action.
+            if (self.path!="/api" or self.headers.get("Host")!=HOST or
+                self.headers.get("Origin")!="http://"+HOST or
+                self.headers.get_content_type()!="application/json"):
+                return self.reply(403,b"{}")
             req=json.loads(raw)
             if not isinstance(req,dict) or not isinstance(req.get("op"),str):
                 raise ValueError
@@ -198,7 +268,7 @@ class Handler(BaseHTTPRequestHandler):
                 log("Acceso","Sesión cerrada")
             if op in ("logout","activity"):
                 return self.reply(200,b"{}")
-            if op not in ("apply","clear","state","summary","preview","detail"):
+            if op not in ("apply","confirm","route","energy","clear","state","summary","preview","detail"):
                 raise ValueError
             result=action(req)
         except Exception:
