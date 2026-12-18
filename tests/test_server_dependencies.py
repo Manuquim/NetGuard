@@ -13,9 +13,14 @@ class Dependencies(unittest.TestCase):
         source=(root/"scripts/install-server.sh").read_text()
         with tempfile.TemporaryDirectory() as tmp:
             directory=Path(tmp)
-            for name in "runuser chown python3 ss ip nsenter nft systemctl getent useradd userdel groupdel install mkdir rmdir rm flock".split():
+            for name in "runuser chown python3 ss ip nsenter nft systemd-run systemd-creds systemctl getent useradd userdel groupdel install mkdir rmdir rm flock".split():
                 if name not in missing:
-                    (directory/name).symlink_to(sys.executable if name=="python3" else "/bin/true")
+                    if name=="python3":
+                        stub=directory/name
+                        stub.write_text('#!/bin/sh\nexec "'+sys.executable+'" "$@"\n')
+                        stub.chmod(0o700)
+                    else:
+                        (directory/name).symlink_to("/bin/true")
             # Exercise only the diagnostic path. Never invoke a package manager.
             prefix=source.split("install_missing()")[0]
             prefix=prefix.replace("PATH=/usr/sbin:/usr/bin:/sbin:/bin","PATH="+tmp)
@@ -29,6 +34,12 @@ class Dependencies(unittest.TestCase):
         self.assertIn("nftables",report)
         self.assertIn("ip ss",report)
         self.assertEqual(report.count("iproute2"),1)
+
+    def test_missing_vault(self):
+        r=self.diagnostic("python3","systemd-creds")
+        self.assertEqual(r.returncode,2)
+        self.assertIn("python3-cryptography",r.stdout)
+        self.assertIn("systemd-creds",r.stdout)
 
     def test_complete(self):
         r=self.diagnostic()

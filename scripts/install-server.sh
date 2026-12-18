@@ -27,10 +27,14 @@ check_dependencies() {
   check_group coreutils chown install mkdir rmdir rm
   check_group iproute2 ip ss
   check_group nftables nft
-  check_group systemd systemctl
+  check_group systemd systemctl systemd-run systemd-creds
   check_group libc-bin getent
   check_group passwd useradd userdel groupdel
   check_group python3 python3
+  if ! python3 -IB -c 'from cryptography.hazmat.primitives.ciphers.aead import AESGCM' 2>/dev/null; then
+    echo "Falta python3-cryptography (AESGCM)"
+    packages+=(python3-cryptography)
+  fi
   if type -P python3 >/dev/null && ! python3 -ISB -c 'import sys, sqlite3, ssl; sys.exit(sys.version_info < (3,11))'; then
     echo "Se necesita Python 3.11 o posterior con sqlite3 y ssl. Revisa la versión del sistema." >&2
     exit 2
@@ -141,7 +145,7 @@ for path in /opt/netguard /opt/netguard/{backend,frontend,backend/equipo_watt}; 
   dirs+=("$path")
   check_interrupt
 done
-for src in backend/{agent,policy,system_tools,web,access,inventory,impact,journal,energy,central,accounts,membership,gateway,updates,renewal,revocation}.py backend/equipo_watt/{__init__,__main__,core,linux,macos,windows}.py frontend/{index.html,style.css,app.js,modules.js,manifest.webmanifest,netguard.svg}; do
+for src in backend/passwords.bloom backend/{agent,policy,system_tools,web,access,inventory,impact,journal,energy,central,accounts,membership,identity_security,gateway,updates,renewal,revocation}.py backend/equipo_watt/{__init__,__main__,core,linux,macos,windows}.py frontend/{index.html,style.css,app.js,modules.js,manifest.webmanifest,netguard.svg}; do
   files+=("/opt/netguard/$src")
   install -m 644 "$src" "/opt/netguard/$src"
 done
@@ -160,8 +164,9 @@ starting=1
 mkdir -m 700 /var/lib/netguard
 dirs+=(/var/lib/netguard)
 chown netguard:netguard /var/lib/netguard
-files+=(/var/lib/netguard/members.db)
-runuser -u netguard -- python3 -EsB /opt/netguard/backend/membership.py init
+files+=(/var/lib/netguard/members.db /opt/netguard/identity.sh /etc/netguard/otp.cred)
+install -m 0755 scripts/identity.sh /opt/netguard/identity.sh
+/opt/netguard/identity.sh init
 systemctl start netguard-web
 systemctl enable netguard-web
 systemctl enable --now netguard-check.timer

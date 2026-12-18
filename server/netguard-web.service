@@ -5,6 +5,8 @@ Requires=netguard-agent.service
 
 [Service]
 User=netguard
+LimitCORE=0
+LoadCredentialEncrypted=otp.key:/etc/netguard/otp.cred
 StateDirectory=netguard
 StateDirectoryMode=0700
 UMask=0077

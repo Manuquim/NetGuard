@@ -22,6 +22,10 @@ from membership import Members
 
 
 def fixture(d,s):
+    import os
+    from unittest.mock import patch
+    os.environ["CREDENTIALS_DIRECTORY"]=str(d)
+    (d/"otp.key").write_bytes(secrets.token_bytes(32))
     secret=base64.b32encode(secrets.token_bytes(20)).decode()
     password=secrets.token_urlsafe(27)
     key=ec.generate_private_key(ec.SECP256R1())
@@ -40,7 +44,8 @@ def fixture(d,s):
     context.load_cert_chain(d/"crt",d/"key")
     s.socket=context.wrap_socket(s.socket,server_side=True)
     s.host="127.0.0.1:"+str(s.server_port)
-    pair,_=Members(d/"accounts.db").founder("founder",password,secret,["local"])
+    with patch("time.time",return_value=time.time()-30):
+        pair,_=Members(d/"accounts.db").founder("founder",password,secret,["local"])
     s.hub=Managed(d/"accounts.db")
     web.DEMO=True
     web.journal=web.Journal(d/"history.db")

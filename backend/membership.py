@@ -11,7 +11,7 @@ import sys
 import time
 from contextlib import closing
 
-from access import make_record
+from identity_security import IdentityControls, Vault, notify, password_record, blocklist
 from accounts import Accounts, fingerprint, totp, NAME
 
 MODULES = {"energy", "history", "audit", "route", "firewall", "certificates"}
@@ -35,20 +35,29 @@ def codes(db):
     return values
 
 
-def insert(db, name, password, key, role, grants, nodes):
+def insert(db, name, password, key, role, grants, nodes, vault, step):
     rights = validate(grants, nodes)
-    record = make_record(name, password)
-    db.execute("INSERT INTO accounts VALUES (?,?,?,?,?,-1)",
-               (name, json.dumps(record), key, json.dumps(rights), secrets.token_hex(16)))
+    record = password_record(name, password)
+    if key and int(time.time())//30!=step:
+        raise ValueError("Código caducado")
+    db.execute("INSERT INTO accounts VALUES (?,?,?,?,?,?)",
+               (name, json.dumps(record), vault.seal(name,key), json.dumps(rights), secrets.token_hex(16),step))
     db.execute("INSERT INTO profiles VALUES (?,?,?)", (name, role, json.dumps(grants)))
 
 
-class Members(Accounts):
+class Members(IdentityControls, Accounts):
     optional = True
-    def __init__(self, path):
+
+    def __init__(self, path, *, migrate=False):
+        self.vault=Vault()
+        blocklist()
         super().__init__(path)
         with closing(sqlite3.connect(path)) as db:
             db.executescript("""
+            CREATE TABLE IF NOT EXISTS resets(name TEXT PRIMARY KEY,hash BLOB,expiry INTEGER,author TEXT);
+            CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT,
+                event TEXT,stamp INTEGER,seen INTEGER DEFAULT 0);
+            CREATE INDEX IF NOT EXISTS alerts_owner ON alerts(name,id);
             CREATE TABLE IF NOT EXISTS profiles(name TEXT PRIMARY KEY,role TEXT,grants TEXT);
             CREATE UNIQUE INDEX IF NOT EXISTS singleton ON profiles(role) WHERE role='founder';
             CREATE TABLE IF NOT EXISTS recovery(hash BLOB PRIMARY KEY);
@@ -59,7 +68,12 @@ class Members(Accounts):
             CREATE TABLE IF NOT EXISTS pairing(hash BLOB PRIMARY KEY, expiry INTEGER);
             """)
 
-    def founder(self, user, password, key, nodes, recovery=None):
+        self.vault.verify(path,migrate)
+
+    def founder(self, user, password, key, nodes, recovery=None, *, verified_step=None):
+        step=int(time.time())//30
+        if verified_step is not None and step!=verified_step:
+            raise ValueError("Código caducado")
         if not re.fullmatch("[A-Z2-7]{32}", key):
             raise ValueError
         grants = {node: sorted(MODULES) for node in nodes}
@@ -77,7 +91,9 @@ class Members(Accounts):
                 db.execute("DELETE FROM profiles WHERE name=?", (user,))
                 db.execute("DELETE FROM devices WHERE name=?", (user,))
                 db.execute("DELETE FROM invitations")
-            insert(db,user,password,key,"founder",grants,nodes)
+                db.execute("DELETE FROM resets")
+            insert(db,user,password,key,"founder",grants,nodes,self.vault,step)
+            notify(db,user,"recovered" if recovery is not None else "enrolled")
             pairing = secrets.token_urlsafe(24)
             db.execute("DELETE FROM pairing")
             db.execute("INSERT INTO pairing VALUES (?,?)", (fingerprint(pairing), time.time()+1800))
@@ -92,13 +108,13 @@ class Members(Accounts):
                 raise ValueError("Invitación inválida")
             user, role, grants, required = row
             key = req.get("secret","")
+            step=int(time.time())//30
             if required or key:
                 if not re.fullmatch("[A-Z2-7]{32}", key) or not secrets.compare_digest(
-                        totp(key,int(time.time())//30),req["otp"]):
+                        totp(key,step),req["otp"]):
                     raise ValueError("TOTP incorrecto")
-            insert(db,user,req["password"],key,role,json.loads(grants),nodes)
-            if key:
-                db.execute("UPDATE accounts SET last_step=? WHERE name=?", (int(time.time())//30,user))
+            insert(db,user,req["password"],key,role,json.loads(grants),nodes,self.vault,step)
+            notify(db,user,"enrolled")
             db.execute("DELETE FROM invitations WHERE name=?", (user,))
         return {"created":True}
 
@@ -118,7 +134,9 @@ class Members(Accounts):
                         raise ValueError("Límite de dispositivos")
                     row = (secrets.token_hex(8),0)
                     db.execute("INSERT INTO devices VALUES (?,?,?,0)", (row[0],user,digest))
+                notify(db,user,"pending")
                 return {"error":"Dispositivo pendiente de aprobación. Referencia "+row[0]}
+            notify(db,user,"login")
             return dict(profile=role, modules=json.loads(grants))
 
     def manage(self, actor, req, nodes):
@@ -155,6 +173,15 @@ class Members(Accounts):
                 return {}
             if not target:
                 raise ValueError
+            if action=="reset":
+                if name==actor or target[0]=="founder" or not db.execute(
+                        "SELECT 1 FROM devices WHERE name=? AND approved=1",(name,)).fetchone():
+                    raise PermissionError
+                token=secrets.token_urlsafe(32)
+                db.execute("INSERT OR REPLACE INTO resets VALUES(?,?,?,?)",
+                           (name,fingerprint(token),time.time()+600,actor))
+                notify(db,name,"reset_requested")
+                return {"reset":token}
             if action in ("approve","forget"):
                 if action=="forget" and target[0]=="founder" and db.execute(
                         "SELECT count(*) FROM devices WHERE name=? AND approved=1",(name,)).fetchone()[0]<=1:
@@ -162,6 +189,7 @@ class Members(Accounts):
                 sql = "UPDATE devices SET approved=1" if action=="approve" else "DELETE FROM devices"
                 if not db.execute(sql+" WHERE id=? AND name=?", (req["id"],name)).rowcount:
                     raise ValueError
+                notify(db,name,"approved" if action=="approve" else "forgotten")
                 if action=="approve":
                     return {}
             elif action=="grants" and target[0]=="user":
@@ -171,21 +199,30 @@ class Members(Accounts):
                 db.execute("UPDATE accounts SET rights=? WHERE name=?", (json.dumps(rights),name))
             elif action=="remove" and target[0]!="founder":
                 db.execute("DELETE FROM invitations WHERE author=?", (name,))
+                db.execute("DELETE FROM resets WHERE name=? OR author=?", (name,name))
+                db.execute("DELETE FROM alerts WHERE name=?", (name,))
                 db.execute("DELETE FROM accounts WHERE name=?", (name,))
                 db.execute("DELETE FROM profiles WHERE name=?", (name,))
                 db.execute("DELETE FROM devices WHERE name=?", (name,))
                 return {}
             else:
                 raise PermissionError
+            db.execute("DELETE FROM resets WHERE name=?", (name,))
             db.execute("UPDATE accounts SET version=? WHERE name=?", (secrets.token_hex(16),name))
             return {}
 
 
 if __name__=="__main__":
-    if not sys.stdin.isatty() or not sys.stdout.isatty() or sys.argv[1:] not in (["init"],["recover"]):
-        raise SystemExit("Consola privada requerida. membership.py init | recover")
+    if not sys.stdin.isatty() or not sys.stdout.isatty() or sys.argv[1:] not in (["init"],["recover"],["migrate"]):
+        raise SystemExit("Consola privada requerida. membership.py init | recover | migrate")
     os.umask(0o077)
     db = Path("/var/lib/netguard/members.db")
+    if sys.argv[1]=="migrate":
+        if not db.is_file():
+            raise SystemExit("Falta la base anterior")
+        Members(db,migrate=True)
+        print("Migración verificada")
+        sys.exit(0)
     recovery = getpass.getpass("Código de recuperación: ") if sys.argv[1]=="recover" else None
     if recovery is not None and not db.is_file():
         raise SystemExit("Base de datos ausente")
@@ -195,11 +232,14 @@ if __name__=="__main__":
         raise SystemExit("No coincide")
     secret = base64.b32encode(secrets.token_bytes(20)).decode()
     print("Añade al autenticador TOTP SHA1 de 30 s y 6 cifras",secret)
-    if not secrets.compare_digest(getpass.getpass("Código actual: "),totp(secret,int(time.time())//30)):
+    code=getpass.getpass("Código actual: ")
+    step=int(time.time())//30
+    if not secrets.compare_digest(code,totp(secret,step)):
         raise SystemExit("Código incorrecto")
     config = Path("/opt/netguard/remote.json")
     nodes = json.loads(config.read_text())["nodes"] if config.exists() else ["local"]
-    pair, values = Members(db).founder(user,pw,secret,nodes,recovery)
+    pair, values = Members(db).founder(user,pw,secret,nodes,recovery,verified_step=step)
+    print("Espera el siguiente código del autenticador para entrar.")
     print("Primer navegador, válido 30 minutos",pair)
     print("Guarda por separado estos códigos de recuperación. Al usar uno se sustituyen todos.")
     print(*values,sep="\n")

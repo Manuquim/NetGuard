@@ -20,6 +20,15 @@ class ManagedTests(unittest.TestCase):
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.directory=Path(tmp.name)
+        self.creds=self.directory/"vault"
+        self.creds.mkdir()
+        (self.creds/"otp.key").write_bytes(os.urandom(32))
+        env=patch.dict(os.environ,CREDENTIALS_DIRECTORY=str(self.creds))
+        env.start()
+        self.addCleanup(env.stop)
+        clock=patch("time.time",return_value=1800000010)
+        self.clock=clock.start()
+        self.addCleanup(clock.stop)
         self.a=Members(self.directory/"accounts.db")
         self.key=base64.b32encode(os.urandom(20)).decode()
         self.pw=secrets.token_urlsafe(27)
@@ -31,6 +40,7 @@ class ManagedTests(unittest.TestCase):
         return self.hub.dispatch_managed(dict(op=op,**params),"127.0.0.1",device,"Bearer "+token)
 
     def founder(self):
+        self.clock.return_value+=30
         otp=totp(self.key,int(time.time())//30)
         status,data=self.call("login",user="owner",password=self.pw,otp=otp,pair=self.pair)
         self.assertEqual(status,200)
@@ -39,6 +49,85 @@ class ManagedTests(unittest.TestCase):
     def test_no_web_bootstrap(self):
         with self.assertRaises(ValueError):
             Managed(self.directory/"missing.db")
+
+    def test_consumed(self):
+        for step in (0,-1,1):
+            code=totp(self.key,int(time.time())//30+step)
+            self.assertEqual(self.call("login",user="owner",password=self.pw,otp=code,pair=self.pair)[0],401)
+        self.assertIn("login_failed",[r[1] for r in self.a.alerts("owner")])
+        self.founder()
+
+    def test_adjacent(self):
+        self.clock.return_value+=90
+        for step in (-1,1):
+            code=totp(self.key,int(time.time())//30+step)
+            self.assertEqual(self.call("login",user="owner",password=self.pw,otp=code,pair=self.pair)[0],401)
+
+    def test_vault(self):
+        self.assertFalse(self.key.encode() in self.a.path.read_bytes())
+        (self.creds/"otp.key").write_bytes(os.urandom(32))
+        with self.assertRaises(ValueError):
+            Members(self.a.path)
+
+    def test_legacy_migration(self):
+        import sqlite3
+        from contextlib import closing
+        with closing(sqlite3.connect(self.a.path)) as db, db:
+            db.execute("UPDATE accounts SET otp=?",(self.key,))
+        with self.assertRaises(ValueError):
+            Managed(self.a.path)
+        Members(self.a.path,migrate=True)
+        self.assertFalse(self.key.encode() in self.a.path.read_bytes())
+        self.hub=Managed(self.a.path)
+        self.founder()
+
+    def test_policy(self):
+        from identity_security import password_record
+        with self.assertRaises(ValueError):
+            password_record("owner","123456789012345")
+
+    def test_password(self):
+        token=self.founder()
+        def change(**kw):
+            return self.call("password",token=token,source="local",**kw)[0]
+        new=secrets.token_urlsafe(27)
+        args=dict(current=self.pw,password=new,otp=totp(self.key,int(time.time())//30))
+        self.assertEqual(change(**args),400)
+        self.clock.return_value+=30
+        args["otp"]=totp(self.key,int(time.time())//30)
+        self.assertEqual(change(**dict(args,current=new)),400)
+        self.assertEqual(change(**dict(args,password="123456789012345")),400)
+        self.assertEqual(change(**args),200)
+        self.assertEqual(self.call("activity",token=token)[0],401)
+        self.pw=new
+        token=self.founder()
+        rows=self.call("alerts",token=token,source="local")[1]["notices"]
+        self.assertIn("password_changed",[r[1] for r in rows])
+
+    def test_reset(self):
+        token=self.founder()
+        def admin(action,name="reader",**kw):
+            return self.call("manage",token=token,action=action,name=name,**kw)
+        self.assertEqual(admin("reset","owner")[0],403)
+        invite=admin("invite",role="user",grants=self.grants,mfa=False)[1]["invite"]
+        credentials=dict(user="reader",password=self.pw,otp="")
+        self.assertEqual(self.call("redeem",invite=invite,**credentials)[0],200)
+        ref=self.call("login","second",**credentials)[1]["error"].split()[-1]
+        self.assertEqual(admin("approve",id=ref)[0],200)
+        old=self.call("login","second",**credentials)[1]["session"]
+        args=dict(credentials,password=secrets.token_urlsafe(27),reset=admin("reset")[1]["reset"])
+        self.assertEqual(self.call("reset","first",**args)[0],400)
+        self.clock.return_value+=601
+        self.assertEqual(self.call("reset","second",**args)[0],400)
+        args["reset"]=admin("reset")[1]["reset"]
+        self.assertEqual(self.call("reset","second",**args)[0],200)
+        self.assertEqual(self.call("reset","second",**dict(args,password=self.pw))[0],400)
+        self.assertEqual(self.call("activity","second",old)[0],401)
+        args.pop("reset")
+        user=self.call("login","second",**args)[1]["session"]
+        rows=self.call("alerts","second",user,source="local")[1]["notices"]
+        self.assertIn("password_reset",[r[1] for r in rows])
+        self.assertNotIn("password_reset",[r[1] for r in self.a.alerts("owner")])
 
     def test_owner(self):
         with self.assertRaises(ValueError):
@@ -51,6 +140,8 @@ class ManagedTests(unittest.TestCase):
         self.assertEqual(self.call("manage",token=token,action="list")[0],401)
         with self.assertRaises(ValueError):
             self.a.founder("owner",self.pw,self.key,self.hub.nodes,self.codes[0])
+        code=totp(self.key,int(time.time())//30)
+        self.assertEqual(self.call("login",user="owner",password=self.pw,otp=code)[0],401)
 
     def test_recovery_scope_and_failed_attempt(self):
         token=self.founder()
@@ -78,6 +169,7 @@ class ManagedTests(unittest.TestCase):
         self.assertEqual(self.call("activity","second",reader)[0],200)
         self.assertEqual(self.call("login",user="owner",password=self.pw,
                                    otp=totp(self.key,int(time.time())//30))[0],401)
+        self.clock.return_value+=30
         status,result=self.call("login","replacement",user="owner",password=new_pw,
                                 otp=totp(new_key,int(time.time())//30),pair=pair)
         self.assertEqual(status,200)

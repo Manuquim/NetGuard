@@ -67,6 +67,12 @@ class Accounts:
             if not db.execute("DELETE FROM accounts WHERE name=?", (user,)).rowcount:
                 raise ValueError("Usuario desconocido")
 
+    def factor(self,name,value):
+        return value
+
+    def failed_login(self,db,user):
+        pass
+
     def prune(self, now):
         for k, (_, _, _, start, last) in list(self.sessions.items()):
             if now - start >= 28800 or now - last >= 900:
@@ -93,18 +99,20 @@ class Accounts:
             valid = hmac.compare_digest(digest.hex(),record["digest"])
             step = int(time.time())//30
             matched = -1
-            optional = bool(row and row[1]=="" and getattr(self,"optional",False) and
+            factor=self.factor(user,row[1]) if row else None
+            optional = bool(row and factor=="" and getattr(self,"optional",False) and
                             db.execute("SELECT 1 FROM profiles WHERE name=? AND role='user'", (user,)).fetchone())
             if optional:
                 matched = max(step, row[4]+1)
             elif row and re.fullmatch("[0-9]{6}",code):
-                for candidate in (step-1,step,step+1):
-                    if hmac.compare_digest(totp(row[1], candidate),code):
-                        matched = candidate
+                if hmac.compare_digest(totp(factor,step),code):
+                    matched = step
             rights = {k:v for k,v in json.loads(row[2]).items() if k in servers} if row else {}
             if not valid or not rights or matched<0 or not db.execute(
                     "UPDATE accounts SET last_step=? WHERE name=? AND version=? AND last_step<?",
                     (matched,user,row[3],matched)).rowcount:
+                if row:
+                    self.failed_login(db,user)
                 failures.append(now)
                 return 401, {"error":"Credenciales o código no válidos."}
             failures.clear()

@@ -360,6 +360,15 @@ $("login").onsubmit=async e=>{
  $("enter").disabled=true
  try{
   const joining=$("invite").value!==""
+  const reset=$("resetCode").value
+  if(reset){
+   if(joining)throw Error("Usa solo un código de recuperación.")
+   await api("reset",undefined,{user:$("user").value,password:$("key").value,otp:$("otp").value,reset})
+   for(const id of ["otp","resetCode","key"])$(id).value=""
+   $("join").open=false
+   $("feedback").textContent="Contraseña cambiada. Inicia sesión con un código nuevo si usas autenticador."
+   return
+  }
   const data=await api(joining?"redeem":setup?"setup":"login",undefined,{user:$("user").value,password:$("key").value,otp:$("otp").value,invite:$("invite").value,pair:$("pair").value,secret:$("secret").textContent})
   for(const id of ["otp","invite","pair"])$(id).value=""
   $("secret").textContent=""
@@ -370,12 +379,17 @@ $("login").onsubmit=async e=>{
   $("key").value=$("confirmKey").value=""
   if(setup){await init();$("feedback").textContent="Cuenta creada. Inicia sesión.";$("key").focus();return}
   token=data.session
+  if(data.profile){
+   $("account").hidden=false
+   setInterval(()=>{if(token)loadAlerts()},30000)
+  }
   if(central){
    currentUser=data.user
    permissions=data.modules||null
    rights=data.servers
    const names=Object.keys(rights)
    source=names[0]
+   if(data.profile)loadAlerts()
    $("source").replaceChildren(...names.map(name=>new Option(name,name)))
    $("serverLabel").hidden=false
    $("source").setAttribute("aria-label","Servidor")
@@ -423,6 +437,10 @@ async function manage(action,params={}){
  notice.textContent=""
  try{
   const result=await api("manage",undefined,{action,...params})
+  if(result.reset){
+   notice.textContent="Entrega en privado al titular. Un uso en navegador autorizado, diez minutos. "+result.reset
+   return
+  }
   if(result.invite){
    notice.textContent="Copia y entrega en privado. Caduca en 30 minutos. "+result.invite
    return
@@ -463,6 +481,8 @@ async function manage(action,params={}){
    }),button("Guardar selección para "+user,()=>{
     if(name.value===user&&confirm("¿Sustituir permisos de "+user+"?"))manage("grants",{name:user,grants:grants()})
    }))
+   if(type==="user"||(type==="admin"&&$("team").dataset.role==="founder"))
+    item.append(button("Iniciar recuperación",()=>{if(confirm("¿Generar código para "+user+"?"))manage("reset",{name:user})}))
    if(type!=="founder")item.append(button("Eliminar",()=>{if(confirm("¿Eliminar "+user+"?"))manage("remove",{name:user})}))
    root.append(item)
   }
@@ -476,3 +496,34 @@ async function manage(action,params={}){
  }catch(e){notice.textContent=e.message}
 }
 $("team").onclick=()=>{$("members").showModal();manage("list")}
+
+const eventNames={enrolled:"Alta",login:"Inicio de sesión",login_failed:"Intento de acceso fallido",
+ pending:"Nuevo navegador pendiente",approved:"Navegador autorizado",forgotten:"Navegador retirado",
+ recovered:"Recuperación del fundador",reset_requested:"Recuperación solicitada",
+ password_reset:"Contraseña restablecida",password_changed:"Contraseña cambiada"}
+let lastAlert=0
+async function loadAlerts(seen=0){
+ try{
+  const {notices}=await api("alerts",undefined,{seen})
+  lastAlert=notices[0]?.[0]||0
+  const count=notices.filter(row=>!row[3]).length
+  $("account").textContent=count?"Cuenta · "+count+" avisos":"Cuenta"
+  $("alerts").replaceChildren(...notices.map(([,event,stamp,read])=>
+   el("p",(read?"":"● ")+new Date(stamp*1000).toLocaleString()+" · "+(eventNames[event]||"Actividad"))))
+ }catch{$("account").textContent="Cuenta · avisos no disponibles"}
+}
+$("readAlerts").onclick=()=>loadAlerts(lastAlert)
+$("account").onclick=()=>{$("personal").showModal();loadAlerts()}
+$("closeAccount").onclick=()=>$("personal").close()
+$("personal").onclose=()=>{$("changePassword").reset();$("changeError").textContent=""}
+$("changePassword").onsubmit=async e=>{
+ e.preventDefault()
+ try{
+  const password=$("newPassword").value
+  if(password!==$("again").value)throw Error("Las contraseñas no coinciden.")
+  await api("password",undefined,{password,current:$("currentPassword").value,otp:$("fresh").value})
+  $("personal").close()
+  token=""
+  location.reload()
+ }catch(err){$("changeError").textContent=err.message}
+}

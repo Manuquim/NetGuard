@@ -10,6 +10,7 @@ import re
 import secrets
 import sqlite3
 import threading
+import time
 from contextlib import closing
 
 import web
@@ -37,6 +38,7 @@ class Managed(Hub):
             hub = Hub(dict(remote,db=path))
             self.nodes, self.context = hub.nodes, hub.context
         self.admin_lock = threading.Lock()
+        self.attempts = {}
 
     def request(self, handler, req):
         cookie = SimpleCookie()
@@ -73,6 +75,30 @@ class Managed(Hub):
                 finally:
                     if "profile" not in data:
                         self.accounts.authorize("Bearer "+data["session"],peer,"logout","")
+        if op in ("alerts","password","reset"):
+            with self.admin_lock:
+                if op!="reset":
+                    code,identity=self.accounts.authorize(header,peer,"state",source)
+                    if code!=200:
+                        return code,{}
+                    user=identity[0]
+                    if op=="alerts":
+                        return 200,{"notices":self.accounts.alerts(user,req.get("seen",0))}
+                else:
+                    user=req.get("user")
+                now=time.monotonic()
+                self.attempts={k:[t for t in v if now-t<300] for k,v in self.attempts.items()
+                               if v and now-v[-1]<300}
+                if len(self.attempts.get(ip,[]))>=5 or (ip not in self.attempts and len(self.attempts)>=2048):
+                    return 429,{"error":"Espera cinco minutos."}
+                try:
+                    if not isinstance(user,str):
+                        raise ValueError
+                    self.accounts.password(user,device,req,reset=op=="reset")
+                except (KeyError,ValueError,TypeError,AttributeError):
+                    self.attempts.setdefault(ip,[]).append(now)
+                    return 400,{"error":"Revisa dispositivo, código y contraseñas. Usa una nueva y poco frecuente."}
+                return 200,{}
         if op=="manage":
             with self.admin_lock:
                 code,identity = self.accounts.authorize(header,peer,"activity","")

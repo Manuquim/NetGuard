@@ -154,6 +154,10 @@
       "id": "A07",
       "status": "implemented",
       "evidence": [
+        "backend/identity_security.py",
+        "scripts/identity.sh",
+        "security/passwords.md",
+        "02-DOCS/wiki/security/validacion-identidad.md",
         "security/evidencias.md",
         "backend/access.py",
         "tests/test_web.py",

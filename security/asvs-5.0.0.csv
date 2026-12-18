@@ -106,9 +106,9 @@ V6.1.1,1,Por evaluar,
 V6.1.2,2,Por evaluar,
 V6.1.3,2,Por evaluar,
 V6.2.1,1,Evidencia parcial,"backend/access.py, backend/accounts.py, tests/test_web.py"
-V6.2.2,1,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V6.2.2,1,"Control implementado, pendiente de revisión",02-DOCS/wiki/security/asvs-matrix.md
 V6.2.3,1,Por evaluar,
-V6.2.4,1,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V6.2.4,1,"Control implementado, pendiente de revisión",02-DOCS/wiki/security/asvs-matrix.md
 V6.2.5,1,Evidencia parcial,"backend/access.py, backend/accounts.py, tests/test_web.py"
 V6.2.6,1,Evidencia parcial,"frontend/index.html, frontend/app.js"
 V6.2.7,1,Evidencia parcial,"frontend/index.html, frontend/app.js"
@@ -116,26 +116,26 @@ V6.2.8,1,Evidencia parcial,"backend/access.py, backend/accounts.py, tests/test_w
 V6.2.9,2,Evidencia parcial,"backend/access.py, backend/accounts.py, tests/test_web.py"
 V6.2.10,2,Por evaluar,
 V6.2.11,2,Por evaluar,
-V6.2.12,2,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V6.2.12,2,"Control implementado, pendiente de revisión",02-DOCS/wiki/security/asvs-matrix.md
 V6.3.1,1,Evidencia parcial,"backend/accounts.py, tests/test_central.py"
 V6.3.2,1,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V6.3.3,2,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V6.3.4,2,Por evaluar,
-V6.3.5,3,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V6.3.5,3,"Control implementado, pendiente de revisión",02-DOCS/wiki/security/asvs-matrix.md
 V6.3.6,3,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
-V6.3.7,3,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V6.3.7,3,"Control implementado, pendiente de revisión",02-DOCS/wiki/security/asvs-matrix.md
 V6.3.8,3,Evidencia parcial,"backend/accounts.py, tests/test_central.py"
 V6.4.1,1,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V6.4.2,1,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V6.4.3,2,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V6.4.4,2,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V6.4.5,3,Por evaluar,
-V6.4.6,3,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
-V6.5.1,2,Brecha documentada,"backend/accounts.py, backend/membership.py, 02-DOCS/wiki/security/asvs-matrix.md"
+V6.4.6,3,"Control implementado, pendiente de revisión",02-DOCS/wiki/security/asvs-matrix.md
+V6.5.1,2,"Control implementado, pendiente de revisión",02-DOCS/wiki/security/asvs-matrix.md
 V6.5.2,2,Por evaluar,
 V6.5.3,2,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V6.5.4,2,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
-V6.5.5,2,Brecha documentada,"backend/accounts.py, backend/membership.py, 02-DOCS/wiki/security/asvs-matrix.md"
+V6.5.5,2,"Control implementado, pendiente de revisión",02-DOCS/wiki/security/asvs-matrix.md
 V6.5.6,3,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
 V6.5.7,3,Por evaluar,
 V6.5.8,3,Por evaluar,
@@ -270,7 +270,7 @@ V13.2.3,2,Por evaluar,
 V13.2.4,2,Por evaluar,
 V13.2.5,2,Por evaluar,
 V13.2.6,3,Por evaluar,
-V13.3.1,2,Brecha documentada,02-DOCS/wiki/security/asvs-matrix.md
+V13.3.1,2,"Control implementado, pendiente de revisión",02-DOCS/wiki/security/asvs-matrix.md
 V13.3.2,2,Evidencia parcial,"server/Caddyfile.example, server/netguard-web.service, 02-DOCS/wiki/security/operations.md"
 V13.3.3,3,Por evaluar,
 V13.3.4,3,Evidencia parcial,"backend/membership.py, backend/accounts.py, tests/test_managed.py"
