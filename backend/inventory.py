@@ -1,13 +1,13 @@
 """Read-only inventory adapters. No remote connections or commands from UI."""
+from policy import exempt
 import csv
 import ipaddress
 import json
 import os
 import re
 import socket
-import subprocess
+from system_tools import ToolError, read_windows
 import time
-from pathlib import Path
 
 
 def family(name):
@@ -30,7 +30,7 @@ def linux(run):
     def read(label, *cmd):
         try:
             return run(*cmd).strip()
-        except (OSError, ValueError, subprocess.SubprocessError):
+        except (OSError, ValueError, ToolError):
             result["warnings"].append(label+" sin datos")
             return ""
     def records(label, *cmd):
@@ -92,15 +92,10 @@ def windows():
     global _adapters
     if os.name!="nt":
         raise ValueError
-    system=Path(os.environ["SystemRoot"])/"System32"
-    def read(name,*args):
-        return subprocess.run([str(system/name),*args],capture_output=True,check=True,
-                              timeout=12,creationflags=subprocess.CREATE_NO_WINDOW).stdout
     info=inventory(socket.gethostname()+" · Windows")
     info["warnings"].append("Datos locales reales · El histórico guarda IP y procesos en este PC. Docker, Incus y reglas Linux se ilustran en Laboratorio.")
-    ps="import-module NetTCPIP; [Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-NetIPAddress | Select-Object InterfaceAlias,IPAddress,AddressState | ConvertTo-Json -Compress"
     try:
-        values=[] if time.monotonic() < _adapters[0] else json.loads(read("WindowsPowerShell/v1.0/powershell.exe","-NoProfile","-NonInteractive","-Command",ps))
+        values=[] if time.monotonic() < _adapters[0] else json.loads(read_windows("interfaces"))
         for obj in values if isinstance(values,list) else [values]:
             name=obj["InterfaceAlias"]
             info["interfaces"].append([name,family(name),obj["IPAddress"],"Local"])
@@ -108,14 +103,14 @@ def windows():
             _adapters=(time.monotonic()+30,info["interfaces"])
         else:
             info["interfaces"]=_adapters[1]
-    except (OSError,ValueError,subprocess.SubprocessError):
+    except (OSError,ValueError,ToolError):
         info["warnings"].append("Interfaces de Windows no disponibles")
     names={}
     try:
-        names={r[1]:r[0] for r in csv.reader(read("tasklist.exe","/FO","CSV","/NH").decode("oem",errors="replace").splitlines()) if len(r)>1}
-    except (OSError,subprocess.SubprocessError):
+        names={r[1]:r[0] for r in csv.reader(read_windows("processes").decode("oem",errors="replace").splitlines()) if len(r)>1}
+    except (OSError,ToolError):
         info["warnings"].append("Procesos no disponibles")
-    lines=[line.split() for line in read("netstat.exe","-ano").decode("oem",errors="replace").splitlines()]
+    lines=[line.split() for line in read_windows("sockets").decode("oem",errors="replace").splitlines()]
     entries=[x for x in lines if len(x)>=4 and x[0] in ("TCP","UDP")]
     ports={x[1].rpartition(":")[2] for x in entries if x[0]=="TCP" and x[2].endswith(":0")}
     rows=[]
@@ -140,13 +135,11 @@ def annotate(data):
         row["interface"]=adapters.get(local,"Todas" if local in (str(ipaddress.IPv4Address(0)),"::","*") else "—")
         if row["target"].startswith("docker:"):
             row["interface"]="Docker · "+row["scope"]
-        if local in ("127.0.0.1","::1") or row["app"].lower().startswith(("sshd","tailscale","netguard")) or (
-                row["proto"]=="tcp" and {row["lp"],row["rp"]} & {"22","8940","8941"}) or (
-                row["proto"]=="udp" and "41641" in (row["lp"],row["rp"])) or (
-                row["interface"].lower().startswith(("lo","tailscale"))):
-            row["protected"]=True
-        else:
-            row["protected"]=False
+        row["protected"]=exempt(row) or (
+            row["scope"]=="Windows" and local in ("127.0.0.1","::1"))
+        row["management"]=not row["protected"] and (
+            row["app"].lower().startswith(("sshd","tailscale","netguard"))
+            or local in ("127.0.0.1","::1"))
     alerts=[]
     for line in info["ufw"]:
         m=re.match(r"^(\S+) +(\d+(?::\d+)?/\w+) +on +(\S+) +ALLOW IN",line)

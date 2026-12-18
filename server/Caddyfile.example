@@ -1,0 +1,9 @@
+panel.example.org {
+    request_body {
+        max_size 8KB
+    }
+    reverse_proxy 127.0.0.1:8950 {
+        header_up X-NetGuard-IP {remote_host}
+        header_up X-Forwarded-Proto https
+    }
+}

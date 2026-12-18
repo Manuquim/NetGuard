@@ -1,3 +1,4 @@
+import hashlib
 import http.client
 import tempfile
 import secrets
@@ -68,6 +69,15 @@ class Web(unittest.TestCase):
     def test_setup(self):
         self.assertEqual(self.post("setup",**self.credentials)[0],403)
         self.assertNotIn(self.credentials["password"],web.access.path.read_text())
+        record=json.loads(web.access.path.read_text())
+        salt=bytes.fromhex(record["salt"])
+        self.assertEqual(len(salt),16)
+        second=web.access.path.with_name("second.json")
+        from access import create
+        create(second,**self.credentials)
+        self.assertNotEqual(json.loads(second.read_text())["salt"],record["salt"])
+        expected=hashlib.pbkdf2_hmac("sha256",self.credentials["password"].encode(),salt,600_000)
+        self.assertEqual(record["digest"],expected.hex())
         web.access=web.Access(web.access.path,False)
         self.assertEqual(self.post("state")[0],401)
         self.assertEqual(self.post("login",**self.credentials)[0],200)
@@ -96,9 +106,19 @@ class Web(unittest.TestCase):
         url.assert_called_once_with("api.openai.com",timeout=18)
         self.assertEqual(url.return_value.request.call_args.args[:2],("POST","/v1/responses"))
         body=json.loads(url.return_value.request.call_args.args[2])
-        self.assertFalse(body["store"])
-        self.assertNotIn("203.0.113",body["input"])
-        self.assertNotIn("nginx",body["input"])
+        self.assertEqual(set(body),{"model","store","max_output_tokens","input"})
+        self.assertIs(body["store"],False)
+        self.assertIs(type(body["model"]),str)
+        self.assertIs(type(body["max_output_tokens"]),int)
+        self.assertIs(type(body["input"]),str)
+        prompt="Resume en español esta muestra de sockets por sentido estimado. No infieras ataques. Sugiere dos revisiones defensivas. "
+        self.assertTrue(body["input"].startswith(prompt))
+        counts=json.loads(body["input"][len(prompt):])
+        self.assertIs(type(counts),dict)
+        self.assertEqual(set(counts),{"input","output","unknown","listen"})
+        for value in counts.values():
+            self.assertIs(type(value),int)
+            self.assertGreaterEqual(value,0)
 
     @patch.dict(agent.os.environ,NG_ENFORCE="1")
     @patch("agent.run")
@@ -109,7 +129,7 @@ class Web(unittest.TestCase):
             agent.apply(dict(target="unit:a.service",direction="input",proto="tcp",ip="",port=""))
         self.assertIsNone(agent.active)
         self.assertEqual(run.call_count,1)
-        self.assertIn("socket cgroupv2",run.call_args.kwargs["data"])
+        self.assertEqual(run.call_args.kwargs["policy"][1],"system.slice/a.service")
 
     @patch("agent.run")
     def test_sockets(self,run):

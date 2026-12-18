@@ -16,10 +16,14 @@ class Journal:
             db.execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, ts INTEGER, source TEXT, message TEXT)")
             db.execute("CREATE TABLE IF NOT EXISTS samples (id INTEGER PRIMARY KEY, ts INTEGER, source TEXT, addresses TEXT, counts TEXT, rows TEXT)")
 
+    @staticmethod
+    def _event(db,now,source,message):
+        db.execute("INSERT INTO events(ts,source,message) VALUES (?,?,?)",(now,source,message))
+        db.execute("DELETE FROM events WHERE id <= (SELECT id FROM events ORDER BY id DESC LIMIT 1 OFFSET 1000)")
+
     def log(self,source,message):
         with self.lock, closing(sqlite3.connect(self.path)) as db, db:
-            db.execute("INSERT INTO events(ts,source,message) VALUES (?,?,?)",(int(time.time()),source,message))
-            db.execute("DELETE FROM events WHERE id <= (SELECT max(id)-1000 FROM events)")
+            self._event(db,int(time.time()),source,message)
 
     def capture(self,source,data):
         now=int(time.time())
@@ -35,7 +39,7 @@ class Journal:
                     current=set(map(tuple,addresses))
                     diff=[" ".join(x) for x in sorted(past ^ current)]
                     msg="Cambio de IP · "+", ".join(diff[:8])
-                    db.execute("INSERT INTO events(ts,source,message) VALUES (?,?,?)",(now,source,msg))
+                    self._event(db,now,source,msg)
                 db.execute("INSERT INTO samples(ts,source,addresses,counts,rows) VALUES (?,?,?,?,?)",
                            (now,source,json.dumps(addresses or old),json.dumps(counts),json.dumps(rows)))
                 db.execute("DELETE FROM samples WHERE source=? AND id NOT IN (SELECT id FROM samples WHERE source=? ORDER BY id DESC LIMIT 360)",(source,source))

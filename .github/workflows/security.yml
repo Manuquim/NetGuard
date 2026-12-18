@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/audit"
           source "$RUNNER_TEMP/audit/bin/activate"
-          python -m pip install --only-binary=:all: --require-hashes -r security/tools.lock
+          python -m pip install --only-binary=:all: --require-hashes -r security/tools.lock -r security/pki.lock
           python -m pip check
           curl --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' \
             https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
@@ -38,8 +38,12 @@ jobs:
       - name: Analizar scripts y árbol de trabajo
         run: |
           bash -n scripts/install.sh
+          bash -n scripts/install-server.sh
+          node --check frontend/modules.js
           node --check frontend/app.js
           gitleaks dir . --redact --no-banner
+      - name: Revisar hallazgos sin omitir excepciones de Bandit
+        run: python scripts/check_bandit_sites.py
       - name: Validar plan completo y ejecutar los cuatro controles
         run: python scripts/security_check.py
       - name: Identificar la evidencia de esta ejecución

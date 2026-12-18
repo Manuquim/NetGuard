@@ -1,0 +1,29 @@
+{
+  "mode": "hub",
+  "ip": "100.100.10.1",
+  "peers": [
+    "100.100.10.4"
+  ],
+  "db": "/var/lib/netguard-hub/hub.db",
+  "cert": "/etc/netguard/hub.crt",
+  "key": "/etc/netguard/hub.key",
+  "dns": "panel.ejemplo.ts.net",
+  "nodes": {
+    "norte": {
+      "ip": "100.100.10.2",
+      "pin": "spki:CAMBIAR_SHA256_NORTE"
+    },
+    "sur": {
+      "ip": "100.100.10.3",
+      "pin": "spki:CAMBIAR_SHA256_SUR"
+    }
+  },
+  "client": {
+    "cert": "/etc/netguard/client.crt",
+    "key": "/etc/netguard/client.key",
+    "ca": "/etc/netguard/ca.crt",
+    "renew_from": "/var/lib/netguard-pull/client.crt"
+  },
+  "ca": "/etc/netguard/ca.crt",
+  "renew_from": "/var/lib/netguard-pull/hub.crt"
+}

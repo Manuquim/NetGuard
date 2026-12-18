@@ -1,0 +1,28 @@
+[Unit]
+Description=NetGuard certificate publish
+After=tailscaled.service
+Requires=tailscaled.service
+
+[Service]
+Type=simple
+User=netguard-publish
+Group=netguard-publish
+WorkingDirectory=/opt/netguard
+ExecStart=/usr/bin/python3 -EsB backend/distribution.py publish /etc/netguard-publish/config.json
+Restart=on-failure
+RestartSec=10s
+ProtectSystem=strict
+ProtectHome=true
+PrivateDevices=true
+PrivateTmp=true
+NoNewPrivileges=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+RestrictNamespaces=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+LimitCORE=0
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

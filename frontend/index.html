@@ -1,19 +1,25 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NetGuard · Red</title><link rel="stylesheet" href="/style.css">
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="manifest" href="/manifest.webmanifest"><title>NetGuard · Red</title><link rel="stylesheet" href="/style.css">
 <header><button id="menuToggle" aria-controls="nav" aria-expanded="false" hidden>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16m5-11 3 3-3 3"/></svg>
-<span>Menú</span></button><strong>◈ &nbsp; NetGuard</strong><span id="mode">Acceso local</span><button id="exit" hidden>Salir</button></header>
+<span>Menú</span></button><strong>◈ &nbsp; NetGuard</strong><span id="mode">Acceso local</span><button id="account" hidden aria-live="polite">Cuenta</button><button id="team" hidden>Administración</button><button id="exit" hidden>Salir</button></header>
 <div id="shade" hidden></div>
 <nav id="nav" aria-label="Módulos" hidden></nav>
 <main><form id="login" hidden>
 <small id="context">NETGUARD</small><h1 id="title">Iniciar sesión</h1><p id="intro"></p>
 <label>Usuario<input id="user" autocomplete="username" required pattern="[A-Za-z0-9._\-]{3,48}" title="Entre 3 y 48 letras sin acentos, números, punto, guion o guion bajo"></label>
 <label>Contraseña<input id="key" type="password" maxlength="128" required autocomplete="current-password"></label>
+<label id="factor" hidden>Código del autenticador<input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000"></label>
 <label id="repeat" hidden>Confirmar contraseña<input id="confirmKey" type="password" autocomplete="new-password" maxlength="128"></label>
+<details id="join" hidden><summary>Invitación, vinculación o recuperación</summary>
+<label>Vinculación del fundador<input type="password" id="pair" autocomplete="off"></label>
+<label>Código de recuperación de usuario (escribe arriba la contraseña nueva)<input id="resetCode" type="password" autocomplete="off"></label><label>Invitación de un uso<input id="invite" type="password" autocomplete="off"></label>
+<button type="button" id="generate">Preparar autenticador</button><output id="secret"></output>
+<p>Si te exigen doble factor, añade la clave en tu autenticador e introduce el código arriba. Completa usuario y contraseña y pulsa Entrar. Para iniciar sesión posteriormente deja estos campos vacíos.</p></details>
 <p id="feedback" role="alert"></p><button id="enter">Entrar</button></form>
 <p id="error" role="alert"></p>
 <section id="panel" hidden>
-<div class="line"><div><small id="machine">NETGUARD  /  0.3</small><h1 id="page">Actividad de red</h1></div>
-<div class="tools"><select id="source" aria-label="Origen de datos"><option>Laboratorio</option><option>Windows</option></select>
+<div class="line"><div><small id="machine">NETGUARD  /  0.6.0 RC</small><h1 id="page">Actividad de red</h1></div>
+<div class="tools"><span id="serverLabel" hidden>Servidor</span><strong id="identity" hidden></strong><select id="source" aria-label="Origen de datos"><option>Laboratorio</option><option>Windows</option></select>
 <button id="ai">Analizar recuentos · API</button></div></div>
 <p id="summary"></p>
 <p id="stamp"></p><p id="warnings"></p>
@@ -34,5 +40,14 @@
 <p>Se cruzan los filtros con la muestra. Entrada y salida indican el sentido del paquete e incluyen respuestas. Una escucha representa un posible servicio afectado.</p>
 <button id="preview">Calcular impacto</button></form>
 <p id="impact" role="status"></p><div id="matches"></div><button id="apply" hidden>Confirmar regla de 5 min</button></dialog>
-<div id="active" hidden><p id="details"></p><button id="clear">Retirar regla</button></div>
-</section></main><script src="/app.js"></script></html>
+<div id="active" hidden><p id="details"></p><button id="keep" hidden>Confirmar acceso</button><button id="clear">Retirar regla</button></div>
+</section><dialog id="personal">
+<button id="closeAccount">Cerrar</button><h2>Seguridad de la cuenta</h2>
+<form id="changePassword">
+<label>Contraseña actual<input id="currentPassword" type="password" required autocomplete="current-password"></label>
+<label>Nueva contraseña (15 a 128 caracteres)<input id="newPassword" type="password" minlength="15" maxlength="128" required autocomplete="new-password"></label>
+<label>Repetir contraseña<input id="again" type="password" required autocomplete="new-password"></label>
+<label>Código nuevo del autenticador, si está activado<input id="fresh" inputmode="numeric" autocomplete="one-time-code"></label>
+<button>Cambiar y cerrar sesiones</button><p id="changeError" role="status"></p></form>
+<h3>Avisos de seguridad</h3><button id="readAlerts">Marcar como leídos</button><div id="alerts"></div></dialog>
+<dialog id="members"><div class="line"><h2>Usuarios y dispositivos</h2><button id="dismiss">Cerrar</button></div><div id="roster"></div><p id="notice" role="status"></p></dialog></main><script src="/modules.js"></script><script src="/app.js"></script></html>

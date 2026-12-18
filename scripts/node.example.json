@@ -1,0 +1,13 @@
+{
+  "mode": "node",
+  "ip": "100.100.10.2",
+  "peers": [
+    "100.100.10.1"
+  ],
+  "db": "/var/lib/netguard-node/node.db",
+  "cert": "/etc/netguard/node.crt",
+  "key": "/etc/netguard/node.key",
+  "name": "norte",
+  "peer_pin": "CAMBIAR_SHA256_CLIENTE_DEL_PANEL",
+  "ca": "/etc/netguard/ca.crt"
+}

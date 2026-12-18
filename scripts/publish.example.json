@@ -1,0 +1,26 @@
+{
+  "ip": "100.100.10.5",
+  "cert": "/etc/netguard-publish/transport.crt",
+  "key": "/etc/netguard-publish/transport.key",
+  "peers": {
+    "100.100.10.1": {
+      "cert": "/etc/netguard-publish/panel.transport.crt",
+      "profiles": [
+        "hub",
+        "client"
+      ]
+    },
+    "100.100.10.2": {
+      "cert": "/etc/netguard-publish/norte.transport.crt",
+      "profiles": [
+        "norte"
+      ]
+    },
+    "100.100.10.3": {
+      "cert": "/etc/netguard-publish/sur.transport.crt",
+      "profiles": [
+        "sur"
+      ]
+    }
+  }
+}

@@ -3,23 +3,17 @@ import json
 from inventory import linux
 import os
 import re
+import secrets
 import socket
-import subprocess
+from system_tools import owned_handle, RULESET, CommandFailed, DOCKER_FIELDS, ToolError, run
 import time
 from pathlib import Path
 from policy import compile_rule
 
 SOCK = "/run/netguard/control"
+LEASE = Path(SOCK).with_name("lease.json")
 active = None
 targets = {}
-table = "inet ng_guard_v1"
-
-
-def run(*args, fd=None, data=None):
-    cmd = ["nsenter", f"--net=/proc/self/fd/{fd}", "--"] if fd is not None else []
-    return subprocess.run(cmd + list(args), input=data, capture_output=True, text=True,
-                          timeout=5, check=True, pass_fds=() if fd is None else (fd,),
-                          env={"PATH": "/usr/sbin:/usr/bin", "LC_ALL": "C.UTF-8"}).stdout
 
 
 def endpoint(value):
@@ -64,7 +58,7 @@ def observe():
     try:
         ids = run("docker", "ps", "--no-trunc", "-q").split()
         if ids:
-            fmt = "{{.Id}} {{.Name}} {{.State.Pid}} {{.HostConfig.NetworkMode}}"
+            fmt = DOCKER_FIELDS
             records = run("docker", "inspect", "-f", fmt, *ids).splitlines()
             for record in records:
                 cid, name, pid, mode = record.split()
@@ -81,41 +75,117 @@ def observe():
                     rows.extend(sockets(fd,key,name,opts))
                 finally:
                     os.close(fd)
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError, ToolError):
         warnings.append("Docker no disponible o lectura incompleta.")
     targets = opts
     return dict(inventory=linux(run),rows=rows[:2000], total=len(rows), warnings=warnings,
                 targets={k:v[0] for k,v in opts.items()})
 
 
+class NamespaceUnavailable(ValueError):
+    pass
+
+
+def _restore():
+    global active
+    if active is not None:
+        return
+    try:
+        record = json.loads(LEASE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return
+    if not re.fullmatch(r"ng_[a-f0-9]{32}", record["owner"]):
+        raise ValueError("Invalid lease")
+    ns = record["ns"]
+    fd = None
+    if ns:
+        try:
+            fd = namespace(ns[0])
+            if os.fstat(fd).st_ino != ns[1]:
+                raise NamespaceUnavailable
+        except (FileNotFoundError, ProcessLookupError, NamespaceUnavailable):
+            if fd is not None:
+                os.close(fd)
+            # Never operate on a reused PID. Keep the last unresolved record
+            # after the kernel timeout plus the nft execution margin.
+            if time.monotonic() <= record["until"] + 10:
+                raise NamespaceUnavailable from None
+            LEASE.replace(LEASE.with_suffix(".unresolved"))
+            return
+        except Exception:
+            if fd is not None:
+                os.close(fd)
+            raise
+    active = dict(record, fd=fd)
+
+
+def reconcile(remove=False):
+    global active
+    _restore()
+    if not active:
+        if remove:
+            owned_handle(run(*RULESET), None)
+        return
+    fd = active["fd"]
+    handle = owned_handle(run(*RULESET, fd=fd), active["owner"])
+    if handle is not None:
+        if not remove and deadline(active) > time.monotonic():
+            return
+        # The kernel handle prevents deleting a replacement with the same name.
+        run("nft", "-f", "-", handle=handle, owner=active["owner"], fd=fd)
+    LEASE.unlink(missing_ok=True)
+    if fd is not None:
+        os.close(fd)
+    active = None
+    print("Regla retirada", flush=True)
+
+
 def clear():
-    global active
-    if active:
-        fd = active["fd"]
-        run("nft","delete","table","inet","ng_guard_v1",fd=fd)
-        if fd is not None:
-            os.close(fd)
-        active = None
-        print("Regla retirada", flush=True)
+    reconcile(remove=True)
 
 
-def apply(rule):
+def deadline(record):
+    return min(record["until"], record.get("confirmBy", record["until"]))
+
+
+def confirm_trial(ticket):
+    reconcile()
+    if not active or not ticket or ticket != active.get("trial") or deadline(active) <= time.monotonic():
+        raise ValueError
+    record = {k:v for k,v in active.items() if k not in ("fd","trial","confirmBy")}
+    pending = LEASE.with_suffix(".pending")
+    pending.write_text(json.dumps(record), encoding="utf-8")
+    pending.replace(LEASE)
+    active.update(record)
+    del active["trial"], active["confirmBy"]
+
+
+def apply(rule, trial=False):
     global active
+    reconcile()
     if active or os.getenv("NG_ENFORCE")!="1":
         raise ValueError
     label, group, ns = targets[rule["target"]]
-    script = "create table "+table+"\n"+compile_rule(rule,group)
+    compile_rule(rule,group)  # Reject invalid filters before opening the namespace.
     fd = namespace(ns[0]) if ns else None
     try:
         if ns and os.fstat(fd).st_ino != ns[1]:
             raise ValueError
-        run("nft","-c","-f","-",data=script,fd=fd)
-        run("nft","-f","-",data=script,fd=fd)
+        owner = "ng_" + secrets.token_hex(16)
+        run("nft","-c","-f","-",policy=(rule,group),fd=fd,owner=owner)
+        record = dict(until=time.monotonic()+300, label=label, rule=rule, ns=ns, owner=owner)
+        if trial:
+            record.update(trial=secrets.token_hex(16), confirmBy=record["until"]-240)
+        # Persist intent before nft commits so an interrupted call is recoverable.
+        pending = LEASE.with_suffix(".pending")
+        pending.write_text(json.dumps(record), encoding="utf-8")
+        pending.replace(LEASE)
+        run("nft","-f","-",policy=(rule,group),fd=fd,owner=owner)
     except Exception:
         if fd is not None:
             os.close(fd)
         raise
-    active = dict(fd=fd, until=time.monotonic()+300, label=label, rule=rule)
+    active = dict(record, fd=fd)
     print("Regla temporal", label, rule["direction"], flush=True)
 
 
@@ -124,14 +194,27 @@ def handle(req):
     if op=="clear":
         clear()
     elif op=="apply":
-        apply(req["rule"])
+        apply(req["rule"], req.get("guard") is True)
+    elif op=="confirm":
+        confirm_trial(req["ticket"])
     elif op!="state":
         raise ValueError
-    result = observe() if op=="state" else {}
-    result.update(enabled=os.getenv("NG_ENFORCE")=="1", active=None)
+    unavailable = False
+    result = {}
+    if op == "state":
+        try:
+            reconcile()
+        except NamespaceUnavailable:
+            unavailable = True
+        result = observe()
+        if unavailable:
+            result["warnings"].append("Red Docker perdida. Regla pendiente de caducidad, control suspendido.")
+        if LEASE.with_suffix(".unresolved").exists():
+            result["warnings"].append("Red Docker perdida. Plazo agotado, retirada sin verificar. Revisar el agente.")
+    result.update(enabled=not unavailable and os.getenv("NG_ENFORCE")=="1", active=None)
     if active:
         result["active"] = dict(label=active["label"],rule=active["rule"],
-                                seconds=max(0,int(active["until"]-time.monotonic())))
+                                trial=active.get("trial"), seconds=max(0,int(deadline(active)-time.monotonic())))
     return result
 
 
@@ -144,9 +227,9 @@ def serve():
         server.listen(5)
         server.settimeout(1)
         while True:
-            if active and active["until"]<=time.monotonic():
+            if not active or deadline(active)<=time.monotonic():
                 try:
-                    clear()
+                    reconcile()
                 except Exception:
                     print("Revisar tabla caducada",flush=True)
             try:
@@ -162,7 +245,7 @@ def serve():
                     print(type(exc).__name__,flush=True)
                     try:
                         msg = "Operación rechazada. Revise permisos, ámbito y registro del agente."
-                        if isinstance(exc, subprocess.CalledProcessError) and "socket cgroupv2" in (exc.stderr or ""):
+                        if isinstance(exc, CommandFailed) and b"socket cgroupv2" in (exc.stderr or b""):
                             msg = "El kernel no reconoce el servicio o socket cgroupv2. No se amplió la regla."
                         conn.sendall(json.dumps({"error":msg}).encode())
                     except OSError:

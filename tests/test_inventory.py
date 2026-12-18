@@ -35,6 +35,9 @@ class Modules(unittest.TestCase):
             "docker network":"local bridge local",
         }
         def read(*cmd):
+            if cmd[0]=="incus":
+                self.assertIn(cmd, (("incus","list","local:","--format=json"),
+                                    ("incus","network","list","local:","--format=json")))
             return mapping[" ".join(cmd[:2]) if cmd[0] in ("incus","docker") else cmd[0]]
         info=linux(read)
         self.assertEqual(len(info["networks"]),2)

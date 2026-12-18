@@ -1,3 +1,13 @@
+# NetGuard 0.6.0-rc1 · instalación administrada
+
+**[Guía del servidor y los clientes](02-DOCS/instalacion-06.md)**. Rama en revisión. Usar solo en laboratorio. El instalador administrado es `scripts/install-server.sh`. El cliente de escritorio es `client/install.py` o la aplicación web instalable por HTTPS. El cliente nunca inicializa usuarios.
+
+---
+
+## Referencia histórica de la versión 0.3
+
+Las instrucciones siguientes son del modo anterior de demostración o de usuario único. No deben combinarse con el servidor administrado.
+
 # NetGuard · 0.3 de laboratorio
 
 [Instalación por método · Windows, SSH, GitHub y ZIP](INSTALACION.md)
